@@ -21,18 +21,33 @@ stack:
 
 projects:
   - title: "Hypothesis"
-    description: "这个站点本身：以 Git 为内容源的博客，MDX 构建时编译，批注存在自己的 D1 里。"
+    description: "Hypothesis makes people imagine, People makes Hypothesis real."
     tags:
       - Next.js
       - MDX
       - Cloudflare
-    status: "在线"
-    live: "https://hypothesis.example.com"
-    repo: "https://github.com/example/hypothesis"
-  - title: "示例项目"
-    description: "换一个占位项目：写清楚它解决什么问题、给谁用，比写它用了什么技术更有用。"
+    live: "https://shikoch.in"
+    repo: "https://github.com/Shikochin/hypothesis"
+  - title: "maimaid"
+    description: "Yet another maimai essential tools collection, building a more fluent maimai experience."
     tags:
+      - Kotlin
+      - Swift
       - TypeScript
-      - React
-    status: "开发中"
-    repo: "https://github.com/example/project"
+      - Python
+    repo: "https://github.com/rhythmeta/maimaid"
+  - title: "chunithmd"
+    description: "Yet another essential toolset for CHUNITHM."
+    tags:
+      - Kotlin
+      - Swift
+      - TypeScript
+      - Python
+    repo: "https://github.com/rhythmeta/chunithmd"
+  - title: "Droidspaces-LKM"
+    description: "Target-specific PID and IPC namespace kernel module for Droidspaces, with KernelSU boot loading."
+    tags:
+      - C
+      - Python
+      - Shell
+    repo: "https://github.com/Shikochin/Droidspaces-LKM"
