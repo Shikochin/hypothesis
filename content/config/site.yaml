@@ -1,7 +1,6 @@
 title: "Hypothesis"
-tagline: "在文字之间留下注脚"
-description: "一个以 Git 为内容源的个人博客：文章用 MDX 编写，构建时编译，评论交给 Giscus，批注留在自己的数据库里。"
-url: "https://hypothesis.example.com"
+description: "Hypothesis makes people imagine, People makes Hypothesis real."
+url: "https://shikoch.in"
 locale: "zh-CN"
 timezone: "Asia/Shanghai"
 
@@ -31,7 +30,7 @@ nav:
     icon: "about"
 
 footer:
-  since: 2026
+  since: 2021
   license: "CC BY-SA 4.0"
   licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
 

@@ -3,6 +3,7 @@ import { Fragment } from "react";
 
 import { GitHubIcon, XIcon } from "@/components/icons/brand";
 import { Age } from "@/components/portfolio/age";
+import { RotatingText } from "@/components/portfolio/rotating-text";
 import { Button } from "@/components/ui/button";
 import { portfolio, site } from "@/content";
 
@@ -85,7 +86,11 @@ export function PortfolioHero() {
       {handle ? <p className="text-[0.9rem] text-fg-subtle">{handle}</p> : null}
 
       <div className="mt-4 space-y-2 text-[0.95rem] leading-relaxed text-fg">
-        {hero.roles && hero.roles.length > 0 ? <p>{hero.roles.join(" · ")}</p> : null}
+        {hero.roles && hero.roles.length > 0 ? (
+          <p>
+            <RotatingText texts={hero.roles} />
+          </p>
+        ) : null}
         {hero.intro?.map((paragraph) => (
           <p key={paragraph}>
             {paragraph.split(AGE_TOKEN).map((part, index) => (
