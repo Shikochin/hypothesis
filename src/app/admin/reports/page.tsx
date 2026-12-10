@@ -15,7 +15,6 @@ import { EmptyState, ErrorCard } from "@/features/dashboard/components/empty-sta
 import { FilterBar } from "@/features/dashboard/components/filter-bar";
 import { PageHeading } from "@/features/dashboard/components/page-heading";
 import { Pagination } from "@/features/dashboard/components/pagination";
-import { ReportStatusBadge } from "@/features/dashboard/components/status-badge";
 import { dismissReportAction, resolveReportAction } from "@/app/admin/reports/actions";
 import { resolveAdminAccess } from "@/features/dashboard/lib/admin-context";
 import { formatNumber, formatRelativeTime, formatTimestamp } from "@/features/dashboard/lib/format";
@@ -27,6 +26,7 @@ import {
   type SearchParamsRecord,
 } from "@/features/dashboard/lib/query";
 import { attempt } from "@/features/dashboard/lib/result";
+import { cn } from "@/lib/utils";
 import {
   REPORT_STATUS_LABELS,
   reportReasonLabel,
@@ -46,6 +46,38 @@ type QueueGroup = {
   status: ReportStatus;
   items: QueueItem[];
 };
+
+/** Type line plus the reported excerpt; the cell wraps it in the detail link. */
+function TargetSummary({
+  report,
+  interactive = false,
+}: {
+  report: AnnotationReportDto;
+  interactive?: boolean;
+}) {
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-2 text-[0.7rem] text-fg-subtle">
+        <span>{reportTargetTypeLabel(report.targetType)}</span>
+        {report.target === null ? null : (
+          <span>
+            {report.target.articleSlug ?? "（文章信息缺失）"} · {report.target.status}
+          </span>
+        )}
+      </div>
+      <p
+        className={cn(
+          "mt-1 line-clamp-2 text-[0.85rem] leading-relaxed text-fg",
+          interactive && "transition-colors group-hover:text-accent",
+        )}
+      >
+        {report.target === null || report.target.excerpt === ""
+          ? "（被举报内容已不存在）"
+          : report.target.excerpt}
+      </p>
+    </>
+  );
+}
 
 /** The repository returns open reports first, so grouping runs of one status is enough. */
 function groupByStatus(items: QueueItem[]): QueueGroup[] {
@@ -83,10 +115,7 @@ export default async function AdminReportsPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeading
-        title="举报"
-        description="社区举报队列，待处理的排在最前。处理举报不会自动删除内容——需要到批注详情里执行隐藏或删除。"
-      />
+      <PageHeading title="举报" />
 
       <FilterBar
         basePath="/admin/reports"
@@ -111,11 +140,6 @@ export default async function AdminReportsPage({
         <EmptyState
           icon={filters.status === null ? InboxIcon : FlagIcon}
           title={filters.status === null ? "举报队列为空" : `没有${REPORT_STATUS_LABELS[filters.status]}的举报`}
-          description={
-            filters.status === null
-              ? "社区还没有任何举报。读者在批注或评论上使用「举报」后，记录会出现在这里。"
-              : "换个状态看看，或清空筛选条件。"
-          }
         />
       ) : (
         <>
@@ -130,7 +154,6 @@ export default async function AdminReportsPage({
                 <h2 className="text-[0.95rem] font-semibold text-fg">
                   {REPORT_STATUS_LABELS[group.status]}
                 </h2>
-                <ReportStatusBadge status={group.status} />
                 <span className="text-[0.75rem] text-fg-subtle">
                   本页 {formatNumber(group.items.length)} 条
                 </span>
@@ -155,36 +178,22 @@ export default async function AdminReportsPage({
                   return (
                     <DataTableRow key={report.id} className="align-top">
                       <TableCell className="max-w-[26rem] whitespace-normal">
-                        <div className="flex flex-wrap items-center gap-2 text-[0.7rem] text-fg-subtle">
-                          <span>{reportTargetTypeLabel(report.targetType)}</span>
-                          {report.target === null ? null : (
-                            <span>
-                              {report.target.articleSlug ?? "（文章信息缺失）"} ·{" "}
-                              {report.target.status}
-                            </span>
-                          )}
-                        </div>
-                        <p className="mt-1 line-clamp-2 text-[0.85rem] leading-relaxed text-fg">
-                          {report.target === null || report.target.excerpt === ""
-                            ? "（被举报内容已不存在）"
-                            : report.target.excerpt}
-                        </p>
-                        {report.detail !== null && report.detail !== "" ? (
-                          <p className="mt-1 line-clamp-2 text-[0.75rem] leading-relaxed text-fg-muted">
-                            举报补充：{report.detail}
-                          </p>
-                        ) : null}
-                        {href !== null ? (
+                        {/*
+                          The whole cell is the link to the moderation detail: the
+                          type line and the excerpt are one target, so there is no
+                          separate "open detail" action under them. A target the
+                          dashboard cannot resolve (a comment whose parent
+                          annotation is gone) stays plain text.
+                        */}
+                        {href === null ? (
+                          <TargetSummary report={report} />
+                        ) : (
                           <Link
                             href={href}
-                            className="mt-1 inline-block text-[0.75rem] text-accent underline-offset-4 hover:underline"
+                            className="group block rounded-md outline-none transition-colors focus-visible:ring-2 focus-visible:ring-accent/40"
                           >
-                            打开审核详情
+                            <TargetSummary report={report} interactive />
                           </Link>
-                        ) : (
-                          <span className="mt-1 inline-block text-[0.72rem] text-fg-subtle">
-                            无法定位详情（评论所属批注未知）
-                          </span>
                         )}
                       </TableCell>
                       <TableCell className="whitespace-nowrap text-[0.8rem] text-fg-muted">
@@ -246,14 +255,6 @@ export default async function AdminReportsPage({
           />
         </>
       )}
-
-      <p className="text-[0.78rem] leading-relaxed text-fg-muted">
-        处理举报只改变举报单的状态，内容本身需要在
-        <Link href="/admin/annotations" className="mx-1 text-accent underline-offset-4 hover:underline">
-          批注
-        </Link>
-        页面执行隐藏或删除。
-      </p>
     </div>
   );
 }
