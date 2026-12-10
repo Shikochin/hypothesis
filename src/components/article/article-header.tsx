@@ -12,16 +12,11 @@ export function ArticleHeader({ post }: { post: PostMeta }) {
 
   return (
     <header className="mb-10">
-      <div className="flex flex-wrap items-center gap-2">
-        {post.categories.map((category) => (
-          <Link key={category} href={termHref("categories", category)}>
-            <Badge variant="accent" className="hover:brightness-105">
-              {category}
-            </Badge>
-          </Link>
-        ))}
-        {post.draft ? <Badge variant="warning">草稿 · 未发布</Badge> : null}
-      </div>
+      {post.draft ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <Badge variant="warning">草稿 · 未发布</Badge>
+        </div>
+      ) : null}
 
       <h1 className="mt-5 text-[2rem] font-semibold leading-[1.18] tracking-tight text-fg sm:text-[2.5rem]">
         {post.title}
@@ -50,7 +45,7 @@ export function ArticleHeader({ post }: { post: PostMeta }) {
       {post.tags.length > 0 ? (
         <div className="mt-5 flex flex-wrap items-center gap-1.5">
           {post.tags.map((tag) => (
-            <Link key={tag} href={termHref("tags", tag)}>
+            <Link key={tag} href={termHref(tag)}>
               <Badge variant="outline" className="hover:border-accent/50 hover:text-accent">
                 #{tag}
               </Badge>

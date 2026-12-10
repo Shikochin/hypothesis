@@ -108,7 +108,7 @@ async function listMdxFiles(dir: string): Promise<string[]> {
     .sort();
 }
 
-/** Normalised slug used for tag/category routes. Keeps CJK characters intact. */
+/** Normalised slug used for tag routes. Keeps CJK characters intact. */
 export function toTermSlug(value: string): string {
   return value
     .trim()
@@ -520,7 +520,6 @@ async function buildPosts(
       date: frontmatter.date,
       updatedAt: frontmatter.updatedAt,
       tags: frontmatter.tags,
-      categories: frontmatter.categories,
       draft: frontmatter.draft,
       featured: frontmatter.featured,
       author: frontmatter.author ?? site.author.name,
@@ -609,7 +608,6 @@ async function buildPages(
       title: frontmatter.title,
       description: frontmatter.description ?? excerptOf(plainText, 160),
       tags: [],
-      categories: [],
       draft: frontmatter.draft,
       hidden: frontmatter.hidden,
       order: frontmatter.order,
@@ -643,7 +641,6 @@ function buildSearchIndex(posts: PostMeta[], bodies: Map<string, string>): Searc
       excerpt: post.excerpt,
       date: post.date,
       tags: post.tags,
-      categories: post.categories,
       headings: post.headings.map((heading) => heading.text),
       text: (bodies.get(post.slug) ?? "").slice(0, SEARCH_TEXT_LIMIT),
     })),
@@ -693,7 +690,6 @@ export async function buildContentTree(root: string): Promise<ContentBuild> {
   }
 
   const tagNames = new Set(posts.flatMap((post) => post.meta.tags));
-  const categoryNames = new Set(posts.flatMap((post) => post.meta.categories));
 
   const stats: ContentStats = {
     posts: allPosts.length,
@@ -702,7 +698,6 @@ export async function buildContentTree(root: string): Promise<ContentBuild> {
     pages: pages.length,
     words: posts.reduce((total, post) => total + post.meta.wordCount, 0),
     tags: tagNames.size,
-    categories: categoryNames.size,
     includeDrafts,
     durationMs: Date.now() - startedAt,
   };

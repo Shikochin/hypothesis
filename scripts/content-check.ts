@@ -147,7 +147,6 @@ async function main() {
   console.log(`  pages          ${stats.pages}`);
   console.log(`  words          ${stats.words.toLocaleString("en-US")}`);
   console.log(`  tags           ${stats.tags}`);
-  console.log(`  categories     ${stats.categories}`);
   console.log(`  drafts included ${stats.includeDrafts ? "yes (INCLUDE_DRAFTS / development)" : "no"}`);
 
   if (build.posts.length > 0) {

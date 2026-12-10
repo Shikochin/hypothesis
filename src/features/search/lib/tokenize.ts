@@ -80,7 +80,7 @@ export function prepareEntries(entries: SearchIndexEntry[]): SearchableEntry[] {
       titleTokens: new Set(tokenize(entry.title)),
       metaTokens: new Set(
         tokenize(
-          [entry.description, entry.excerpt, ...entry.tags, ...entry.categories, ...entry.headings].join(" "),
+          [entry.description, entry.excerpt, ...entry.tags, ...entry.headings].join(" "),
         ),
       ),
       bodyTokens: new Set(tokenize(text)),

@@ -92,6 +92,14 @@ describe("frontmatter validation", () => {
     await expect(buildContentTree(root)).rejects.toThrow(/Unrecognized key|tag/);
   });
 
+  it("rejects the removed categories field, leaving tags as the only taxonomy", async () => {
+    await writePost(
+      "categorized.mdx",
+      POST_TEMPLATE({ title: "Categorized", extra: "categories: [Engineering]\n" }),
+    );
+    await expect(buildContentTree(root)).rejects.toThrow(/categories/);
+  });
+
   it("reports the missing required field with its file path", async () => {
     await writePost(
       "broken.mdx",
@@ -180,7 +188,7 @@ describe("search index", () => {
       "searchable.mdx",
       POST_TEMPLATE({
         title: "Searchable Post",
-        extra: 'tags:\n  - Testing\ncategories:\n  - Engineering\n',
+        extra: 'tags:\n  - Testing\n',
         body: "Intro paragraph about annotations.\n\n## Deep section\n\nMore text with 批注 in it.",
       }),
     );
@@ -190,7 +198,6 @@ describe("search index", () => {
 
     expect(entry.title).toBe("Searchable Post");
     expect(entry.tags).toEqual(["Testing"]);
-    expect(entry.categories).toEqual(["Engineering"]);
     expect(entry.headings).toEqual(["Deep section"]);
     expect(entry.text).toContain("annotations");
     expect(entry.text).toContain("批注");

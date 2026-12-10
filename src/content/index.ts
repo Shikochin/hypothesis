@@ -14,7 +14,6 @@ import { toTermSlug } from "@/content/terms";
 export { absoluteUrl, getSiteUrl } from "@/content/url";
 import type {
   ArchiveYear,
-  CategorySummary,
   GitHubActivity,
   MdxModule,
   PageMeta,
@@ -90,19 +89,9 @@ export function getTags(): TagSummary[] {
   return summarise(getPublishedPosts().flatMap((post) => post.tags));
 }
 
-export function getCategories(): CategorySummary[] {
-  return summarise(getPublishedPosts().flatMap((post) => post.categories));
-}
-
 export function getPostsByTag(tagSlug: string): PostMeta[] {
   return getPublishedPosts().filter((post) =>
     post.tags.some((tag) => toTermSlug(tag) === tagSlug),
-  );
-}
-
-export function getPostsByCategory(categorySlug: string): PostMeta[] {
-  return getPublishedPosts().filter((post) =>
-    post.categories.some((category) => toTermSlug(category) === categorySlug),
   );
 }
 
@@ -139,10 +128,7 @@ export function getRelatedPosts(slug: string, limit = 2): PostMeta[] {
     .filter((post) => post.slug !== slug)
     .map((post) => {
       const shared = post.tags.filter((tag) => currentTags.has(tag)).length;
-      const sameCategory = post.categories.some((category) => current.categories.includes(category))
-        ? 1
-        : 0;
-      return { post, score: shared * 2 + sameCategory };
+      return { post, score: shared };
     })
     .filter((entry) => entry.score > 0)
     .sort((a, b) => b.score - a.score || b.post.date.localeCompare(a.post.date))

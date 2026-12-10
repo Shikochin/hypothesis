@@ -24,7 +24,6 @@ type ContentBase = {
   title: string;
   description: string;
   tags: string[];
-  categories: string[];
   draft: boolean;
   /** Repository-relative path of the source file, e.g. `content/posts/foo.mdx`. */
   filePath: string;
@@ -75,7 +74,6 @@ export type SearchIndexEntry = {
   excerpt: string;
   date: string;
   tags: string[];
-  categories: string[];
   headings: string[];
   /** Plain text of the article body, truncated by the pipeline. */
   text: string;
@@ -92,8 +90,6 @@ export type TagSummary = {
   slug: string;
   count: number;
 };
-
-export type CategorySummary = TagSummary;
 
 export type ArchiveYear = {
   year: number;
@@ -180,7 +176,6 @@ export type ContentStats = {
   pages: number;
   words: number;
   tags: number;
-  categories: number;
   includeDrafts: boolean;
   durationMs: number;
 };

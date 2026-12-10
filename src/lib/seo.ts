@@ -99,7 +99,7 @@ export function postMetadata(post: PostMeta): Metadata {
     imageAlt: post.coverAlt ?? post.title,
     type: "article",
     noIndex: post.seo.noIndex || post.draft,
-    keywords: post.seo.keywords ?? [...post.tags, ...post.categories],
+    keywords: post.seo.keywords ?? post.tags,
     publishedTime: `${post.date}T00:00:00.000Z`,
     modifiedTime: `${post.updatedAt ?? post.date}T00:00:00.000Z`,
     authors: [post.author],
@@ -157,8 +157,7 @@ export function articleJsonLd(post: PostMeta) {
       url: absoluteUrl("/"),
     },
     image: absoluteUrl(post.seo.ogImage ?? post.cover ?? "/images/og-default.png"),
-    keywords: [...post.tags, ...post.categories].join(", "),
-    articleSection: post.categories[0],
+    keywords: post.tags.join(", "),
   };
 }
 

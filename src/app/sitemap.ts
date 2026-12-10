@@ -1,13 +1,12 @@
 import type { MetadataRoute } from "next";
 
-import { getAllPages, getCategories, getPublishedPosts, getTags } from "@/content";
+import { getAllPages, getPublishedPosts, getTags } from "@/content";
 import { absoluteUrl } from "@/content/url";
 
 /** Built at compile time; drafts are absent because the content index excludes them. */
 export default function sitemap(): MetadataRoute.Sitemap {
   const posts = getPublishedPosts();
   const tags = getTags();
-  const categories = getCategories();
   const pages = getAllPages().filter((page) => !page.draft && !page.seo.noIndex);
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -33,11 +32,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     })),
     ...tags.map((tag) => ({
       url: absoluteUrl(`/tags/${encodeURIComponent(tag.slug)}`),
-      changeFrequency: "monthly" as const,
-      priority: 0.4,
-    })),
-    ...categories.map((category) => ({
-      url: absoluteUrl(`/categories/${encodeURIComponent(category.slug)}`),
       changeFrequency: "monthly" as const,
       priority: 0.4,
     })),

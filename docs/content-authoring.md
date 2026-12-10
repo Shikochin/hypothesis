@@ -24,7 +24,6 @@ date: "2026-12-10"             # required, YYYY-MM-DD, must be a real date
 updatedAt: "2026-12-12"        # optional
 slug: "custom-slug"            # optional, defaults to the file name
 tags: [MDX, Writing]           # optional, ≤12, used for /tags routes
-categories: [Engineering]      # optional, ≤4, used for /categories routes
 cover: "/images/cover.webp"    # optional, shown on the article page and OG image
 coverAlt: "封面描述"            # optional, falls back to the title
 draft: false                   # optional, default false
@@ -62,9 +61,9 @@ seo: { … }
 ---
 ```
 
-Page slugs are validated against the route table: `posts`, `tags`, `categories`,
-`archive`, `search`, `admin`, `api`, `images`, `icons`, `files`, `feed.xml`,
-`sitemap.xml`, `robots.txt`, `login`, `auth` are reserved and cannot be used.
+Page slugs are validated against the route table: `posts`, `tags`, `archive`,
+`search`, `admin`, `api`, `images`, `icons`, `files`, `feed.xml`, `sitemap.xml`,
+`robots.txt`, `login`, `auth` are reserved and cannot be used.
 
 ### Slug rules
 

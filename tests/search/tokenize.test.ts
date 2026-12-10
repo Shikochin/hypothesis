@@ -15,7 +15,6 @@ function entry(overrides: Partial<SearchIndexEntry> & { slug: string }): SearchI
     excerpt: "",
     date: "2026-01-01",
     tags: [],
-    categories: [],
     headings: [],
     text: "",
     ...overrides,

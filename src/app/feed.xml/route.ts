@@ -28,8 +28,8 @@ export function GET() {
   const items = posts
     .map((post) => {
       const url = absoluteUrl(`/posts/${post.slug}`);
-      const categories = [...post.categories, ...post.tags]
-        .map((term) => `      <category>${escapeXml(term)}</category>`)
+      const terms = post.tags
+        .map((tag) => `      <category>${escapeXml(tag)}</category>`)
         .join("\n");
       return [
         "    <item>",
@@ -38,7 +38,7 @@ export function GET() {
         `      <guid isPermaLink="true">${url}</guid>`,
         `      <pubDate>${toRfc822(post.date)}</pubDate>`,
         `      <description>${escapeXml(post.description)}</description>`,
-        categories,
+        terms,
         "    </item>",
       ]
         .filter(Boolean)

@@ -55,7 +55,6 @@ export const postFrontmatterSchema = z.strictObject({
   date: dateString,
   updatedAt: dateString.optional(),
   tags: z.array(tagSchema).max(12).default([]),
-  categories: z.array(tagSchema).max(4).default([]),
   /** Path under /public, e.g. `/images/cover.webp`. */
   cover: z.string().min(1).optional(),
   /** Cover image alt text. Falls back to the post title. */
