@@ -22,6 +22,36 @@ export type DockItem = {
   active: boolean;
 };
 
+/**
+ * One icon link among the trailing controls (home, admin, …). Same geometry as a
+ * navigation item, but never "active": it is a way out of the current area, not
+ * one of its sections.
+ */
+export function DockLink({
+  href,
+  label,
+  icon: Icon,
+}: {
+  href: string;
+  label: string;
+  icon: ComponentType<{ className?: string }>;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Link
+          href={href}
+          aria-label={label}
+          className="grid size-9 place-items-center rounded-full text-fg-subtle transition-colors duration-200 hover:text-fg"
+        >
+          <Icon className="size-[1.05rem]" />
+        </Link>
+      </TooltipTrigger>
+      <TooltipContent side="top">{label}</TooltipContent>
+    </Tooltip>
+  );
+}
+
 export function Dock({
   label,
   items,

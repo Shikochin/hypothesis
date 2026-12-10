@@ -24,9 +24,14 @@ export default function HomePage() {
       <StackMarquee items={portfolio.stack} />
 
       {portfolio.projects.length > 0 ? (
-        <section className="mt-20">
+        <section className="mt-16">
           <SectionHeading eyebrow="Projects" title="项目" />
-          <div className="grid gap-4 sm:grid-cols-2">
+          {/*
+            Masonry: CSS columns keep every card at its own height and let the
+            next card fill the gap under the shortest one. The order is
+            top-to-bottom, then left-to-right.
+          */}
+          <div className="columns-1 gap-4 sm:columns-2">
             {portfolio.projects.map((project) => (
               <ProjectCard key={project.title} project={project} />
             ))}
@@ -37,7 +42,7 @@ export default function HomePage() {
       <GitHubActivity />
 
       {posts.length > 0 ? (
-        <section className="mt-24">
+        <section className="mt-16">
           <SectionHeading
             eyebrow="Writing"
             title="文章"

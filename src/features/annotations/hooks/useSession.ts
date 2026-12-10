@@ -5,7 +5,7 @@
  *
  * `GET /api/auth/session` is fetched once per page and cached in a module-level
  * store, then provided through React context so toolbar, composer, sidebar,
- * thread and report menu all agree on who the reader is. The store also feeds
+ * thread, report menu and the site dock all agree on who the reader is. The store also feeds
  * `setCsrfToken()` in the API client, which is what every mutation needs.
  */
 import { createContext, useCallback, useContext, useMemo, useSyncExternalStore } from "react";
@@ -122,6 +122,16 @@ export function useSession(): SessionContextValue {
   const provided = useContext(SessionContext);
   const fallback = useSessionStore();
   return provided ?? fallback;
+}
+
+/**
+ * True when the signed-in viewer is an admin.
+ *
+ * Deliberately the role check alone, not `canModerate`: a banned admin is
+ * refused by `/admin` itself, so there is no point hiding the entry from them.
+ */
+export function useIsAdmin(): boolean {
+  return useSession().isAdmin;
 }
 
 /**

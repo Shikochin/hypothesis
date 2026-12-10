@@ -25,9 +25,6 @@ nav:
   - label: "标签"
     href: "/tags"
     icon: "tags"
-  - label: "关于"
-    href: "/about"
-    icon: "about"
 
 footer:
   since: 2021

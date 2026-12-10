@@ -38,7 +38,7 @@ export function GitHubActivity() {
   ];
 
   return (
-    <section className="mt-24">
+    <section className="mt-16">
       <SectionHeading eyebrow="GitHub" title="活跃度" action={{ href: profile, label: "View Profile" }} />
 
       <dl className="grid grid-cols-2 gap-6 sm:grid-cols-4">

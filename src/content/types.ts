@@ -125,7 +125,7 @@ export type SiteConfig = {
   };
 };
 
-export type NavIcon = "home" | "posts" | "archive" | "tags" | "about" | "link";
+export type NavIcon = "home" | "posts" | "archive" | "tags" | "link";
 
 /** Home page portfolio content, validated from `content/config/portfolio.yaml`. */
 export type PortfolioConfig = {

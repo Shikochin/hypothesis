@@ -10,7 +10,7 @@ export function SectionHeading({
   action?: { href: string; label: string };
 }) {
   return (
-    <div className="mb-8 flex items-end justify-between gap-4">
+    <div className="mb-6 flex items-end justify-between gap-4">
       <div>
         <p className="eyebrow">{eyebrow}</p>
         <h2 className="mt-2 text-[1.35rem] font-semibold tracking-tight text-fg">{title}</h2>

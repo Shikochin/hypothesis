@@ -5,8 +5,8 @@
  *
  * The sections live in the same floating dock the public site uses (see
  * `components/layout/dock.tsx`), so the dashboard has no sidebar and no mobile
- * sheet: one row of icons at every breakpoint. The admin identity, the sign-out
- * control and the way back to the public site sit in the account menu at the end
+ * sheet: one row of icons at every breakpoint. A home button leads back to the
+ * public site, the admin identity and sign-out sit in the account menu at the end
  * of the dock, and the breadcrumb keeps deep routes (a single annotation, a
  * single user) readable. `usePathname` decides the active item; the rule itself
  * lives in `lib/nav.ts`.
@@ -16,9 +16,9 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 
-import { ArrowLeftIcon, ChevronRightIcon, LogOutIcon, ShieldIcon } from "lucide-react";
+import { ChevronRightIcon, HomeIcon, LogOutIcon, ShieldIcon } from "lucide-react";
 
-import { Dock, type DockItem } from "@/components/layout/dock";
+import { Dock, DockLink, type DockItem } from "@/components/layout/dock";
 import { ThemeToggle } from "@/components/layout/theme-toggle";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -29,6 +29,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { invalidateSession } from "@/features/annotations/hooks/useSession";
 import type { SessionUser } from "@/features/annotations/types";
 import { ADMIN_NAV, isActiveNav, resolveSection } from "@/features/dashboard/lib/nav";
 
@@ -38,7 +39,7 @@ function initials(name: string): string {
   return trimmed.slice(0, 2).toUpperCase();
 }
 
-/** The only navigation of the dashboard: one floating dock, six sections. */
+/** The only navigation of the dashboard: one floating dock, five sections. */
 export function AdminDock({ viewer }: { viewer: SessionUser }) {
   const pathname = usePathname() ?? "/admin";
 
@@ -51,13 +52,14 @@ export function AdminDock({ viewer }: { viewer: SessionUser }) {
 
   return (
     <Dock label="社区管理导航" items={items}>
+      <DockLink href="/" label="返回站点" icon={HomeIcon} />
       <ThemeToggle />
       <AdminAccountMenu viewer={viewer} />
     </Dock>
   );
 }
 
-/** Avatar button at the end of the dock: identity, back to the site, sign out. */
+/** Avatar button at the end of the dock: identity and sign-out. */
 function AdminAccountMenu({ viewer }: { viewer: SessionUser }) {
   const router = useRouter();
   const [pending, setPending] = useState(false);
@@ -78,6 +80,9 @@ function AdminAccountMenu({ viewer }: { viewer: SessionUser }) {
         headers: token === "" ? {} : { "X-CSRF-Token": token },
       });
       if (!response.ok) throw new Error(`logout failed: ${response.status}`);
+      // The public dock reads the session from the client store: drop it, or it
+      // would keep offering the admin entry after the cookie is gone.
+      invalidateSession();
       router.replace("/");
       router.refresh();
     } catch {
@@ -109,12 +114,6 @@ function AdminAccountMenu({ viewer }: { viewer: SessionUser }) {
           <ShieldIcon className="ml-auto size-3.5 shrink-0 text-accent" aria-hidden="true" />
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        <DropdownMenuItem asChild>
-          <Link href="/">
-            <ArrowLeftIcon />
-            返回站点
-          </Link>
-        </DropdownMenuItem>
         <DropdownMenuItem variant="destructive" onSelect={signOut} disabled={pending}>
           <LogOutIcon />
           {pending ? "正在退出…" : "退出登录"}

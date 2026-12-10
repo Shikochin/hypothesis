@@ -71,8 +71,16 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       <ReadingProgress />
 
       <div className="container-page max-w-[64rem] pt-10 sm:pt-14">
-        <div className="grid gap-10 xl:grid-cols-[12rem_minmax(0,1fr)]">
-          <div>{post.toc ? <TableOfContents headings={post.headings} variant="sidebar" /> : null}</div>
+        {/*
+          The rail needs a second column: `container-page` is capped at 64rem, so
+          from lg up the article keeps almost its full measure next to a 12rem
+          rail, and below lg the rail is not laid out at all (the inline toggle
+          takes over) instead of leaving an empty grid row.
+        */}
+        <div className="grid gap-10 lg:grid-cols-[12rem_minmax(0,1fr)]">
+          <div className="hidden lg:block">
+            {post.toc ? <TableOfContents headings={post.headings} variant="sidebar" /> : null}
+          </div>
 
           <div className="min-w-0">
             <div className="article-shell">
@@ -95,7 +103,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
               <ArticleHeader post={post} />
 
               {post.toc && post.headings.length >= 2 ? (
-                <div className="mb-8 xl:hidden">
+                <div className="mb-8 lg:hidden">
                   <TableOfContents headings={post.headings} variant="inline" />
                 </div>
               ) : null}

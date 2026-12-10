@@ -12,7 +12,6 @@ import {
   FlagIcon,
   LayoutDashboardIcon,
   MessageSquareTextIcon,
-  SlidersHorizontalIcon,
   UsersIcon,
 } from "lucide-react";
 
@@ -59,12 +58,6 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     label: "动态",
     description: "社区与管理操作的审计日志",
     icon: ActivityIcon,
-  },
-  {
-    href: "/admin/settings",
-    label: "设置",
-    description: "只读的运行与内容概况",
-    icon: SlidersHorizontalIcon,
   },
 ];
 

@@ -18,8 +18,8 @@ describe("ADMIN_NAV", () => {
       "/admin/users",
       "/admin/reports",
       "/admin/activity",
-      "/admin/settings",
     ]);
+    expect(hrefs).not.toContain("/admin/settings");
   });
 
   it("gives every item a label, a description and an icon", () => {

@@ -24,7 +24,7 @@ export function PortfolioHero() {
   const handle = handleOf(socials.x);
 
   return (
-    <section className="pt-10 pb-12 sm:pt-14">
+    <section className="pt-10 pb-10 sm:pt-12">
       {/*
         The banner is shown whole: full width, height from the image itself.
         The box is pinned to the image's intrinsic ratio (read at build time) so

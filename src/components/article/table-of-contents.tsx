@@ -76,8 +76,9 @@ function TocList({
 /**
  * Table of contents with scroll spying.
  *
- * `sidebar` renders the sticky desktop rail, `inline` renders the collapsible
- * toggle shown above the article on narrow screens. Both read the same headings.
+ * `sidebar` renders the sticky rail beside the article, `inline` renders the
+ * collapsible toggle shown above the article when there is no room for a rail.
+ * Both read the same headings.
  */
 export function TableOfContents({
   headings,
@@ -96,7 +97,7 @@ export function TableOfContents({
     return (
       <aside
         aria-label="目录"
-        className="sticky top-24 hidden max-h-[calc(100dvh-8rem)] overflow-y-auto xl:block"
+        className="sticky top-24 max-h-[calc(100dvh-8rem)] overflow-y-auto"
       >
         <p className="mb-3 text-[0.7rem] font-medium uppercase tracking-[0.18em] text-fg-subtle">目录</p>
         <TocList headings={filtered} active={active} />

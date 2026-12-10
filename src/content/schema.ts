@@ -112,7 +112,7 @@ export const siteConfigSchema = z.strictObject({
         label: z.string().min(1).max(24),
         href: z.string().min(1).max(120),
         /** Icon shown in the navigation dock. Falls back to a generic link icon. */
-        icon: z.enum(["home", "posts", "archive", "tags", "about", "link"]).optional(),
+        icon: z.enum(["home", "posts", "archive", "tags", "link"]).optional(),
       }),
     )
     .default([]),

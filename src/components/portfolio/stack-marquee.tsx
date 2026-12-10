@@ -38,7 +38,7 @@ export function StackMarquee({ items }: { items: string[] }) {
   if (items.length === 0) return null;
 
   return (
-    <section className="mt-16">
+    <section className="mt-14">
       <SectionHeading eyebrow="Stack" title="技术栈" />
       <div className="marquee overflow-hidden py-1">
         <div className="marquee-track gap-2">
