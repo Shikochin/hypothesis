@@ -1,0 +1,54 @@
+---
+title: "关于"
+description: "关于这个博客、它背后的想法，以及它是怎么被做出来的。"
+slug: "about"
+---
+
+{/* 这是一个 page 类型的 MDX 文件，同样可以嵌入 React 组件。 */}
+
+你好，我是这个站点的作者。
+
+这里写作的主题大致有三类：**工程实现**、**界面设计**、以及偶尔的随笔。写得慢，但尽量写清楚。
+
+## 这个站点是什么
+
+它不是 CMS。没有后台文章编辑器，没有"新建文章"按钮，没有富文本工具栏。
+
+文章是仓库里的 MDX 文件：
+
+```text
+content/posts/*.mdx     ← 文章
+content/pages/*.mdx     ← 固定页面
+content/config/site.yaml ← 站点配置
+```
+
+写作在本地 VS Code 里完成，发布是一次 `git push`。构建时 MDX 被编译成真正的 React 组件，部署到 Cloudflare Workers。
+
+## 为什么自己做
+
+因为现成的方案都在替你决定一些不该被决定的事：文章存在哪、能不能用自己的组件、评论数据归谁。
+
+这套系统里：
+
+- **内容归 Git**：版本、回滚、分支、diff，全都是你熟悉的那套。
+- **表达归 React**：文章里可以放图表、播放器、任何你自己写的组件。
+- **评论归 GitHub Discussions**：通过 Giscus，不需要自建评论系统。
+- **批注归自己**：文本批注和讨论存在自己的 D1 数据库里，可以审核、可以导出。
+
+## 你可以做什么
+
+- 读到某句话想补充，选中它，加一条**批注**。
+- 想就整篇文章聊聊，用页面底部的**评论**。
+- 觉得某条内容的边界不清楚，**举报**它。
+
+批注是公开的。请对写下来的东西负责。
+
+## 联系
+
+- GitHub：[Shikochin](https://github.com/Shikochin)
+- X：[shikoch1n](https://x.com/shikoch1n)
+- Email：[i@shikoch.in](mailto:i@shikoch.in)
+
+<Callout type="tip" title="技术栈">
+Next.js 16（App Router）+ MDX 3 + Tailwind CSS 4 + Cloudflare Workers / D1。全部代码托管在 GitHub 上，部署由 CI 完成。
+</Callout>

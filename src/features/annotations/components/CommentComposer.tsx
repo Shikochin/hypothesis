@@ -1,0 +1,149 @@
+"use client";
+
+import { Loader2Icon, SendIcon } from "lucide-react";
+import { useCallback, useId, useRef, useState } from "react";
+import type { KeyboardEvent, ReactElement } from "react";
+import { z } from "zod";
+
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
+
+import type { ReplyResult } from "../hooks/useAnnotationThreads";
+import { ANNOTATION_LIMITS } from "../types";
+
+const contentSchema = z.object({
+  content: z
+    .string()
+    .trim()
+    .min(ANNOTATION_LIMITS.contentMin, "请输入内容后再提交。")
+    .max(ANNOTATION_LIMITS.contentMax, `最多 ${ANNOTATION_LIMITS.contentMax} 个字符。`),
+});
+
+export type CommentComposerProps = {
+  onSubmit: (content: string) => Promise<ReplyResult>;
+  onCancel?: () => void;
+  autoFocus?: boolean;
+  submitLabel?: string;
+  placeholder?: string;
+  compact?: boolean;
+  className?: string;
+};
+
+/**
+ * Reply box with a live length counter and client-side zod validation.
+ * The text is kept on failure so a rate limit never costs the reader their words.
+ */
+export function CommentComposer({
+  onSubmit,
+  onCancel,
+  autoFocus = false,
+  submitLabel = "发布回复",
+  placeholder = "写下你的回复…",
+  compact = false,
+  className,
+}: CommentComposerProps): ReactElement {
+  const [content, setContent] = useState("");
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const fieldId = useId();
+  const counterId = useId();
+  const errorId = useId();
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+
+  const submit = useCallback(async () => {
+    if (pending) return;
+    const parsed = contentSchema.safeParse({ content });
+    if (!parsed.success) {
+      setError(parsed.error.issues[0]?.message ?? "请输入内容后再提交。");
+      textareaRef.current?.focus();
+      return;
+    }
+
+    setPending(true);
+    setError(null);
+    const result = await onSubmit(parsed.data.content);
+    setPending(false);
+    if (!result.ok) {
+      setError(result.message);
+      return;
+    }
+    setContent("");
+  }, [content, onSubmit, pending]);
+
+  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>): void => {
+    if ((event.metaKey || event.ctrlKey) && event.key === "Enter") {
+      event.preventDefault();
+      void submit();
+    }
+    if (event.key === "Escape" && onCancel) {
+      event.preventDefault();
+      onCancel();
+    }
+  };
+
+  const overLimit = content.length > ANNOTATION_LIMITS.contentMax;
+
+  return (
+    <form
+      className={cn("space-y-2", className)}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void submit();
+      }}
+    >
+      <label htmlFor={fieldId} className="sr-only">
+        {placeholder}
+      </label>
+      <Textarea
+        id={fieldId}
+        ref={textareaRef}
+        value={content}
+        autoFocus={autoFocus}
+        onChange={(event) => {
+          setContent(event.target.value);
+          if (error) setError(null);
+        }}
+        onKeyDown={onKeyDown}
+        placeholder={placeholder}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${counterId}${error ? ` ${errorId}` : ""}`}
+        className={cn(compact ? "min-h-16 text-sm" : "min-h-24 text-sm")}
+        maxLength={ANNOTATION_LIMITS.contentMax}
+      />
+
+      <div className="flex items-center justify-between gap-2">
+        <p
+          id={counterId}
+          className={cn(
+            "text-[0.7rem] tabular-nums",
+            overLimit ? "text-danger" : "text-fg-subtle",
+          )}
+        >
+          {content.length}/{ANNOTATION_LIMITS.contentMax}
+        </p>
+        <div className="flex items-center gap-1.5">
+          {onCancel ? (
+            <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
+              取消
+            </Button>
+          ) : null}
+          <Button type="submit" size="sm" disabled={pending || content.trim().length === 0}>
+            {pending ? (
+              <Loader2Icon className="animate-spin" aria-hidden />
+            ) : (
+              <SendIcon aria-hidden />
+            )}
+            {pending ? "发布中…" : submitLabel}
+          </Button>
+        </div>
+      </div>
+
+      {error ? (
+        <p id={errorId} role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      ) : null}
+    </form>
+  );
+}

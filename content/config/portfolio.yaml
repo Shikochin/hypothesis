@@ -1,0 +1,38 @@
+# Home page portfolio content. Every field is optional: remove a section and
+# the home page drops it.
+
+hero:
+  birthday: "2008-09-14"
+  roles:
+    - "Writer"
+    - "Prompt Engineer"
+  banner: /images/banner.png
+  intro:
+    - "にしみや 缄，也可以叫 Shikochin，Nishimiya Chin。{age} 岁，居住在中国，是一个高中生。"
+    - "创造遗迹来留下一些自己的想法和生活琐碎。 2021 年开始折腾个人博客，每次都不尽如人意，虽然折腾不算在写博客的快乐之内，但依旧从中学习到了不少东西。"
+
+stack:
+  - TypeScript
+  - React
+  - Vue
+  - Machine Vision
+  - Machine Learning
+  - Git
+
+projects:
+  - title: "Hypothesis"
+    description: "这个站点本身：以 Git 为内容源的博客，MDX 构建时编译，批注存在自己的 D1 里。"
+    tags:
+      - Next.js
+      - MDX
+      - Cloudflare
+    status: "在线"
+    live: "https://hypothesis.example.com"
+    repo: "https://github.com/example/hypothesis"
+  - title: "示例项目"
+    description: "换一个占位项目：写清楚它解决什么问题、给谁用，比写它用了什么技术更有用。"
+    tags:
+      - TypeScript
+      - React
+    status: "开发中"
+    repo: "https://github.com/example/project"

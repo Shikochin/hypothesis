@@ -1,0 +1,119 @@
+---
+title: "Liquid Glass 不是模糊背景"
+description: "从一层半透明材质到一套可读的界面：为什么我在博客里用玻璃面板、又在哪里坚决不用。"
+date: "2026-12-06"
+tags:
+  - 设计
+  - CSS
+  - 可访问性
+categories:
+  - 设计
+cover: "/images/cover-glass.svg"
+coverAlt: "半透明玻璃面板叠在渐变背景上的封面图"
+---
+
+import { RatingChart } from "@/components/article/rating-chart";
+import { VideoPlayer } from "@/components/article/video-player";
+
+玻璃效果最容易做错的地方，是把它当成一种装饰。加一层 `backdrop-filter: blur(20px)` 看起来就很"新"，然后正文开始糊在背景里。
+
+真正要解决的问题不是"怎么让面板变透明"，而是**透明之后，字还认得出来吗。**
+
+## 三件事同时成立才像玻璃
+
+一块面板要看起来像玻璃，需要三个信号同时存在：
+
+1. **背景必须被扰动**，而不只是变暗或变亮。
+2. **边缘必须有高光**，一条 1px 的亮线就够，但要沿着圆角走。
+3. **投影必须柔和**，硬阴影会让面板立刻变成一张卡片。
+
+```css
+.glass {
+  background: color-mix(in oklab, var(--glass-tint) 72%, transparent);
+  backdrop-filter: blur(20px) saturate(180%);
+  box-shadow:
+    inset 0 1px 0 0 rgb(255 255 255 / 0.55),
+    0 1px 2px rgb(0 0 0 / 0.04),
+    0 12px 32px -12px rgb(0 0 0 / 0.24);
+  border-radius: 20px;
+}
+```
+
+注意 `inset` 那条：它才是让边缘"发亮"的部分，普通的外阴影永远做不到。
+
+### 内容区不参与游戏
+
+文章正文、代码块、表格不透明。这不是审美让步，是硬性约束：
+
+| 元素 | 材质 | 理由 |
+| --- | --- | --- |
+| 导航栏 | 玻璃 | 始终悬浮，需要透出内容 |
+| 侧边卡片 | 玻璃 | 短文本，背景稳定 |
+| 正文 | 不透明 | 长文本，对比度优先 |
+| 代码块 | 不透明 | 等宽字符对模糊极其敏感 |
+
+<Callout type="warning" title="对比度是底线">
+正文文字对背景的对比度不低于 7:1。任何半透明材质叠在正文上都会让这个数字不可控。
+</Callout>
+
+## 动效要像物理，不像过渡
+
+玻璃面板打开时应该像被光推动，而不是被 CSS transition 拽出来。这里用一条带阻尼的弹簧：
+
+```tsx
+const transition = { type: "spring", stiffness: 420, damping: 34, mass: 0.8 };
+```
+
+用 `spring` 而不是 `ease-out` 的原因是：真实物体的减速曲线不是贝塞尔能描述的，弹簧动画在触屏上有明显的"质感"差异。
+
+## 一个可交互的例子
+
+文章里可以放真正的 React 组件，而不是截图。下面这张图是文章内嵌组件的示例——鼠标移上去会有反馈：
+
+<RatingChart
+  title="阅读完成率"
+  unit="%"
+  data={[
+    { label: "首页", value: 42 },
+    { label: "文章页", value: 86 },
+    { label: "归档", value: 31 },
+    { label: "关于", value: 64 },
+  ]}
+/>
+
+组件代码在 `src/components/article/RatingChart.tsx`，和文章一样由 Git 管理。
+
+## 视频也一样
+
+<VideoPlayer
+  src="/files/sample.mp4"
+  poster="/images/video-poster.webp"
+  caption="示例播放器：原生 video 元素 + 玻璃控件层"
+/>
+
+## 深色模式不是反色
+
+深色模式下玻璃的语义完全变了：浅色模式里玻璃是"更亮的浮层"，深色模式里它必须"更暗但仍能分辨"。
+
+```css
+@media (prefers-color-scheme: dark) {
+  .glass {
+    background: color-mix(in oklab, #1c1c1e 62%, transparent);
+    box-shadow:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.08),
+      0 12px 32px -12px rgb(0 0 0 / 0.6);
+  }
+}
+```
+
+高光从 0.55 降到 0.08——同样的物理规律，不同的光照条件。
+
+## 什么时候不要玻璃
+
+三个明确的禁区：
+
+- **长文本阅读区。** 读者的眼睛需要在稳定的背景上移动。
+- **数据密集的管理表格。** 每行都是一个判断，模糊会让扫描变慢。
+- **低端设备。** `backdrop-filter` 很贵，可以在 `prefers-reduced-transparency` 下降级为实色。
+
+玻璃是界面的语法，不是界面的全部。

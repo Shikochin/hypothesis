@@ -1,0 +1,118 @@
+---
+title: "文本批注：用 W3C 选择器描述一段文字"
+description: "文章会改，偏移量会漂移。如何在不断变化的正文上，让一条批注始终找到它该落下的位置。"
+date: "2026-12-08"
+tags:
+  - 批注
+  - 算法
+  - W3C
+categories:
+  - 工程
+---
+
+评论挂在整篇文章下面，批注挂在某一段文字上面。后者要解决一个评论不会遇到的问题：**文字会移动。**
+
+文章改了一段引言，后面所有字符的偏移量就都变了。如果批注只记住"从第 1200 个字符开始"，它下周就会指向一段完全无关的内容。
+
+## W3C 的答案是选择器不是坐标
+
+[Web Annotation Data Model](https://www.w3.org/TR/annotation-model/) 给出的方案叫 `TextQuoteSelector`：用文字本身定位，而不是用位置。
+
+```json
+{
+  "type": "TextQuoteSelector",
+  "exact": "大多数博客系统都做不到这一点",
+  "prefix": "写作工具应该消失在写作过程里。",
+  "suffix": "：想改一个错别字"
+}
+```
+
+`exact` 是要高亮的文字，`prefix` 和 `suffix` 是它前后的上下文。三者一起构成了这段文字在全文里的"指纹"。
+
+### 匹配时先精确后模糊
+
+定位分三层，越往后越宽松：
+
+```ts
+export function resolveAnchor(selector: TextQuoteSelector, text: string) {
+  const matches = findAll(text, selector.exact);
+
+  // 1. 唯一精确匹配
+  if (matches.length === 1) return matches[0];
+
+  // 2. 多个候选：用上下文打分，取最高分
+  if (matches.length > 1) return bestByContext(matches, selector);
+
+  // 3. 精确匹配失败：允许 exact 被小范围修改（错别字修正）
+  return fuzzyMatch(text, selector);
+}
+```
+
+只要 `exact` 在正文里唯一出现，上下文根本不需要参与计算——这是最常见的情况，也最快。
+
+## 重复文本才是难点
+
+一篇文章里出现三次"我们"是完全正常的。这时上下文就成了唯一线索：
+
+```ts
+function contextScore(index: number, text: string, selector: TextQuoteSelector) {
+  const before = text.slice(Math.max(0, index - selector.prefix.length), index);
+  const after = text.slice(index + selector.exact.length);
+  return similarity(before, selector.prefix) + similarity(after, selector.suffix);
+}
+```
+
+`similarity` 用编辑距离归一化即可，不需要机器学习。
+
+<Callout type="note" title="分数不够就不要猜">
+如果最高分低于阈值，正确的做法是标记为 `orphaned` 并保留讨论，而不是"猜一个位置"。错误的定位比没有定位更糟糕。
+</Callout>
+
+## 存储结构
+
+一条批注在数据库里长这样：
+
+```sql
+CREATE TABLE annotations (
+  id               TEXT PRIMARY KEY,
+  article_slug     TEXT NOT NULL,
+  article_revision TEXT NOT NULL,
+  content_hash     TEXT NOT NULL,
+  selector         TEXT NOT NULL,   -- JSON: exact / prefix / suffix / offsets
+  selected_text    TEXT NOT NULL,
+  start_offset     INTEGER NOT NULL,
+  end_offset       INTEGER NOT NULL,
+  author_id        TEXT NOT NULL REFERENCES users(id),
+  status           TEXT NOT NULL DEFAULT 'active',
+  created_at       TEXT NOT NULL
+);
+```
+
+`content_hash` 是写入时的正文哈希。它不参与定位，只用来判断"这篇文章是否已经变过"，从而决定是否需要重新解析。
+
+## 渲染不碰 DOM
+
+高亮最容易踩的坑，是把 `<mark>` 塞进 React 管理的渲染树。React 下一次更新时，这些节点会让 hydrate 失配，或者被直接抹掉。
+
+这个站点用 **CSS Custom Highlight API**：高亮是一组 `Range` 对象，浏览器负责绘制，DOM 一个节点都不改。
+
+```ts
+const highlight = new Highlight(...ranges);
+CSS.highlights.set("annotation-active", highlight);
+```
+
+不支持的浏览器退回到一层绝对定位的覆盖层，同样不修改文章节点。
+
+## 边界
+
+明确不支持的东西同样重要：
+
+- 跨代码块、视频、交互组件的选区——它们不是普通文本节点。
+- 跨越多个段落的超长选区——上下文会失去意义。
+- 图片内部的"批注"——那是另一种对象。
+
+批注的目标是**一句话**，不是整个页面。
+
+<Callout type="tip" title="试试看">
+选中这篇文章里的任意一句话，浮动工具栏会出现。批注保存在 Cloudflare D1 里，其他读者也能看到。
+</Callout>

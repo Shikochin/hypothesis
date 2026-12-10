@@ -1,0 +1,40 @@
+title: "Hypothesis"
+tagline: "在文字之间留下注脚"
+description: "一个以 Git 为内容源的个人博客：文章用 MDX 编写，构建时编译，评论交给 Giscus，批注留在自己的数据库里。"
+url: "https://hypothesis.example.com"
+locale: "zh-CN"
+timezone: "Asia/Shanghai"
+
+author:
+  name: "西宮 缄"
+  avatar: "https://github.com/Shikochin.png"
+  socials:
+    github: "https://github.com/Shikochin"
+    x: "https://x.com/shikoch1n"
+    email: "i@shikoch.in"
+
+nav:
+  - label: "首页"
+    href: "/"
+    icon: "home"
+  - label: "文章"
+    href: "/posts"
+    icon: "posts"
+  - label: "归档"
+    href: "/archive"
+    icon: "archive"
+  - label: "标签"
+    href: "/tags"
+    icon: "tags"
+  - label: "关于"
+    href: "/about"
+    icon: "about"
+
+footer:
+  since: 2026
+  license: "CC BY-SA 4.0"
+  licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+
+features:
+  annotations: true
+  comments: true

@@ -1,0 +1,34 @@
+{
+    "$schema": "node_modules/wrangler/config-schema.json",
+    "name": "hypothesis",
+    "main": ".open-next/worker.js",
+    "compatibility_date": "2026-12-01",
+    "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+    "assets": {
+        "directory": ".open-next/assets",
+        "binding": "ASSETS",
+    },
+    "services": [
+        {
+            "binding": "WORKER_SELF_REFERENCE",
+            "service": "hypothesis",
+        },
+    ],
+    "d1_databases": [
+        {
+            "binding": "DB",
+            // Replace with the real identifier: `wrangler d1 create hypothesis-db`
+            "database_name": "hypothesis-db",
+            "database_id": "00000000-0000-0000-0000-000000000000",
+            "migrations_dir": "migrations",
+        },
+    ],
+    "observability": {
+        "enabled": true,
+    },
+    "vars": {
+        // REPLACE with the production origin, e.g. "https://blog.example.com".
+        // Used for canonical URLs, RSS links, sitemap entries and OAuth redirects.
+        "SITE_URL": "https://hypothesis.example.com",
+    },
+}

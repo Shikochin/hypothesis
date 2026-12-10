@@ -1,0 +1,161 @@
+# Writing content
+
+Everything on this site comes from files under `content/`. There is no web
+editor: you edit MDX in your local editor, preview it locally, and publish with
+Git.
+
+## Where files go
+
+| Path | Serves | Notes |
+| --- | --- | --- |
+| `content/posts/*.mdx` | `/posts/<slug>` | Articles. Slug defaults to the file name. |
+| `content/pages/*.mdx` | `/<slug>` | Standalone pages (about, friends, …). |
+| `content/config/site.yaml` | — | Title, tagline, nav, author, footer, features. |
+| `public/images/` | `/images/…` | Article images, covers, avatars. |
+| `public/files/` | `/files/…` | Downloadable files, videos. |
+
+## Frontmatter reference (posts)
+
+```yaml
+---
+title: "文章标题"              # required, ≤120 chars
+description: "一句话摘要"       # required, ≤300 chars, also the meta description
+date: "2026-12-10"             # required, YYYY-MM-DD, must be a real date
+updatedAt: "2026-12-12"        # optional
+slug: "custom-slug"            # optional, defaults to the file name
+tags: [MDX, Writing]           # optional, ≤12, used for /tags routes
+categories: [Engineering]      # optional, ≤4, used for /categories routes
+cover: "/images/cover.webp"    # optional, shown on the article page and OG image
+coverAlt: "封面描述"            # optional, falls back to the title
+draft: false                   # optional, default false
+featured: true                 # optional, default false, surfaces on the home page
+author: "Someone"              # optional, defaults to site author
+toc: true                      # optional, default true, show the table of contents
+seo:                           # optional overrides
+  title: "…"
+  description: "…"
+  ogImage: "/images/og.png"
+  canonical: "https://example.com/original-post"
+  noIndex: false
+  keywords: [mdx, blog]
+---
+```
+
+Frontmatter is validated with a strict Zod schema: **unknown keys fail the
+build**, so a typo like `tag:` instead of `tags:` is reported instead of silently
+ignored.
+
+### Pages
+
+`content/pages/*.mdx` uses a smaller schema:
+
+```yaml
+---
+title: "关于"          # required
+description: "…"       # optional, derived from the body if omitted
+slug: "about"          # optional, defaults to the file name
+draft: false
+hidden: false          # keep the page but hide it from navigation
+order: 10              # optional ordering hint
+updatedAt: "2026-12-01"
+seo: { … }
+---
+```
+
+Page slugs are validated against the route table: `posts`, `tags`, `categories`,
+`archive`, `search`, `admin`, `api`, `images`, `icons`, `files`, `feed.xml`,
+`sitemap.xml`, `robots.txt`, `login`, `auth` are reserved and cannot be used.
+
+### Slug rules
+
+Lowercase letters, digits and single hyphens (`^[a-z0-9]+(-[a-z0-9]+)*$`).
+Duplicate slugs fail the build and the error names both files.
+
+## MDX features
+
+- **GitHub-flavoured Markdown** — tables, strikethrough, task lists, autolinks.
+- **Headings** get stable ids automatically; the article page builds its table of
+  contents from them and links get a `#` affordance on hover.
+- **Code blocks** are highlighted at build time (Shiki, light + dark) and get a
+  language label and copy button. Use a language tag: ```` ```ts ````.
+- **Images** — `![alt](/images/thing.webp)` renders figure + caption from the alt
+  text. Prefer WebP/AVIF/SVG and always write the alt text.
+- **Links** to other posts are checked: `[x](/posts/other-slug)` fails
+  `pnpm content:check` if the target does not exist.
+
+## Components
+
+Globally available (no import needed):
+
+```mdx
+<Callout type="note|tip|warning|danger" title="可选标题">
+  说明文字，可以包含 `代码` 和 [链接](/posts/hello-world)。
+</Callout>
+
+<Figure src="/images/diagram.svg" alt="架构图" caption="图注可选" />
+```
+
+Anything else must be imported, which keeps the dependency graph explicit:
+
+```mdx
+import { RatingChart } from "@/components/article/rating-chart";
+import { VideoPlayer } from "@/components/article/video-player";
+
+<RatingChart
+  title="阅读完成率"
+  unit="%"
+  data={[
+    { label: "首页", value: 42 },
+    { label: "文章页", value: 86 },
+  ]}
+/>
+
+<VideoPlayer src="/files/sample.mp4" poster="/images/video-poster.webp" caption="图注" />
+```
+
+You can write your own component anywhere in `src/components/` and import it the
+same way. Components used inside articles may be interactive (add `"use client"`),
+but keep them small: they are the only JavaScript an article ships.
+
+> MDX in this repository is trusted project code. Never render MDX or JSX
+> submitted by readers — annotations and comments are stored as plain text and
+> rendered as text.
+
+## Drafts and preview
+
+```bash
+INCLUDE_DRAFTS=true pnpm dev        # drafts appear in lists and pages
+INCLUDE_DRAFTS=true pnpm build      # drafts included in the build output
+```
+
+Without that variable drafts are excluded from the generated index entirely:
+they do not render, do not appear in RSS, sitemap or search, and their URLs 404.
+This is why a preview deployment can never leak an unpublished article by
+accident.
+
+Draft articles show a `草稿` badge in the UI while included.
+
+## Validation
+
+```bash
+pnpm content:check
+```
+
+Reports: post/page counts, drafts, word count, tag normalisation collisions,
+broken internal links, missing media files, oversized descriptions, and covers
+without alt text. It exits non-zero on problems that would break the build or
+produce a broken link — run it in CI (the included workflow does).
+
+`pnpm dev` also fails loudly in the terminal when a compile error occurs, while
+the watcher keeps running so you can fix it and see the page update.
+
+## Publishing
+
+```bash
+git add content/posts/my-article.mdx
+git commit -m "docs(content): add my article"
+git push
+```
+
+CI validates, builds and deploys. Nothing else is required — and no commit is
+ever made by the tooling itself.

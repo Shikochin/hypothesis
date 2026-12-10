@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-label="Hypothesis 站点默认分享图">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#080c1c"/>
+      <stop offset="0.5" stop-color="#141d3f"/>
+      <stop offset="1" stop-color="#2c1540"/>
+    </linearGradient>
+    <radialGradient id="a" cx="0.16" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#4b8bff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#4b8bff" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="b" cx="0.86" cy="0.84" r="0.55">
+      <stop offset="0" stop-color="#ff5c8a" stop-opacity="0.42"/>
+      <stop offset="1" stop-color="#ff5c8a" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="c" cx="0.66" cy="0.1" r="0.45">
+      <stop offset="0" stop-color="#7ef2d4" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#7ef2d4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="96" y1="0" x2="300" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8fb6ff"/>
+      <stop offset="1" stop-color="#ff8fb8"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="630" fill="url(#bg)"/>
+  <ellipse cx="200" cy="150" rx="460" ry="340" fill="url(#a)"/>
+  <ellipse cx="1020" cy="540" rx="420" ry="320" fill="url(#b)"/>
+  <ellipse cx="800" cy="90" rx="320" ry="220" fill="url(#c)"/>
+
+  <rect x="96" y="212" width="144" height="5" rx="2.5" fill="url(#accent)"/>
+
+  <text x="96" y="332" fill="#ffffff" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="96" font-weight="600" letter-spacing="-2">Hypothesis</text>
+  <text x="99" y="404" fill="#ffffff" fill-opacity="0.72" font-family="PingFang SC, Noto Sans SC, Helvetica Neue, sans-serif" font-size="40" letter-spacing="2">在文字之间留下注脚</text>
+
+  <g opacity="0.9">
+    <rect x="96" y="486" width="316" height="56" rx="28" fill="#ffffff" fill-opacity="0.08"/>
+    <rect x="96.75" y="486.75" width="314.5" height="54.5" rx="27.25" fill="none" stroke="#ffffff" stroke-opacity="0.24"/>
+    <text x="130" y="522" fill="#ffffff" fill-opacity="0.78" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-size="24" letter-spacing="1">Git-native personal blog</text>
+  </g>
+</svg>

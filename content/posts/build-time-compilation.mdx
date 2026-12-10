@@ -1,0 +1,109 @@
+---
+title: "构建时编译：让 MDX 在部署前就变成页面"
+description: "为什么文章不在每次请求时编译，内容层如何生成索引、内容哈希与搜索数据，以及这样设计换来了什么。"
+date: "2026-12-04"
+tags:
+  - MDX
+  - 构建
+  - 性能
+categories:
+  - 工程
+---
+
+MDX 很强大，也很贵。它需要一个完整的解析、转换、运行链路才能变成页面上的 HTML。把这条链路放在每次请求里，是对 CPU 时间的浪费，也是对读者耐心的浪费。
+
+所以这个站点在**构建时**把每个 `.mdx` 文件编译成一个真正的 React 模块。
+
+## 编译发生在哪一步
+
+构建分三段：
+
+```text
+content/posts/*.mdx
+  │  scripts/build-content.ts
+  ├─ gray-matter 解析 frontmatter
+  ├─ Zod 校验字段
+  ├─ SHA-256 计算内容哈希
+  ├─ @mdx-js/mdx 编译为 ESM 模块
+  ▼
+src/content/generated/
+  ├─ posts/*.tsx        编译后的文章组件
+  ├─ posts.ts           元数据索引 + 懒加载映射
+  └─ search-index.json  客户端搜索数据
+
+next build
+  ▼
+.next/                预渲染的 HTML 与 RSC payload
+  ▼
+Cloudflare Workers    静态资源 + 动态 API
+```
+
+运行时没有任何 MDX 解析器。文章页面只是 `import` 一个已经编译好的组件。
+
+### 为什么不用运行时编译
+
+三条硬性原因：
+
+1. **Workers 里没有 `eval` 和 `new Function`。** 大多数运行时 MDX 方案依赖它们，在 Worker 中会直接抛错。
+2. **冷启动成本。** 解析一段几千字的 MDX 是毫秒级 CPU，但每个请求都要付。
+3. **可预测性。** 编译错误应该让构建失败，而不是让某位读者看到 500。
+
+## 内容哈希的用处
+
+每次构建都会为文章正文计算一个哈希：
+
+```ts
+const contentHash = createHash("sha256")
+  .update(body)
+  .digest("hex")
+  .slice(0, 16);
+```
+
+批注系统依赖它。批注保存的是"某段文字 + 前后文 + 当时的正文哈希"。当文章改动后哈希变化，系统就知道需要重新定位这条批注：
+
+```ts
+const anchor = {
+  articleSlug: "hello-world",
+  contentHash: "6f3c1f0a9d2b7e54",
+  exact: "大多数博客系统都做不到这一点",
+  prefix: "写作工具应该消失在写作过程里。",
+  suffix: "：想改一个错别字",
+};
+```
+
+如果正文变了但这段文字还在，批注依然能落到正确的位置——这是它比"记住第 1234 个字符"更可靠的地方。
+
+<Callout type="warning" title="偏移量只是辅助">
+字符偏移量在文章改动后几乎必然漂移。它只能用来在同名候选中挑最近的一个，不能作为唯一依据。
+</Callout>
+
+## 生成的索引长什么样
+
+构建产物里的元数据是普通对象，Worker 直接读取，不做任何 IO：
+
+```ts
+export const posts: PostMeta[] = [
+  {
+    slug: "hello-world",
+    title: "用 Git 写博客，把内容从数据库里拿回来",
+    date: "2026-11-28",
+    tags: ["Git", "MDX", "工作流"],
+    categories: ["工程"],
+    readingTime: 4,
+    contentHash: "b41f8d2a90c7e613",
+    headings: [
+      { id: "一次修改的完整路径", text: "一次修改的完整路径", depth: 2 },
+    ],
+  },
+];
+```
+
+## 代价与边界
+
+构建时编译意味着**新文章需要一次构建才能上线**。对于一个由单人维护、通过 Git 发布的博客，这正是想要的行为：内容变化与部署一一对应，回滚就是 `git revert`。
+
+它不适合的场景也很清楚：如果内容需要分钟级发布、或者由没装开发环境的人维护，那就该换成带数据库的 CMS。
+
+<Callout type="note" title="草稿不会被构建">
+`draft: true` 的文章默认不进入构建产物，也不会出现在 sitemap、RSS 或搜索索引里。只有显式开启 `INCLUDE_DRAFTS=true` 的预览构建才会包含它们。
+</Callout>

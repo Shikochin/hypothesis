@@ -1,0 +1,35 @@
+NEXTJS_ENV=development
+
+# --- Required for local development ---
+# Copy this file to `.dev.vars` and fill in real values. `.dev.vars` is gitignored.
+
+# GitHub OAuth app (https://github.com/settings/developers)
+# Authorization callback URL: http://localhost:3000/api/auth/github/callback
+GITHUB_CLIENT_ID=
+GITHUB_CLIENT_SECRET=
+
+# Comma separated GitHub logins that are granted the admin role on login.
+ADMIN_GITHUB_LOGINS=
+
+# Personal access token with the `read:user` scope. The content build reads the
+# contribution calendar of the GitHub profile in `site.author.socials.github`
+# with it. Leave empty to hide the GitHub activity section on the home page.
+GITHUB_TOKEN=
+
+# 32+ random bytes, base64 or hex. Generate with: openssl rand -hex 32
+SESSION_SECRET=
+
+# Include draft articles in the build. Development only — never set this in
+# production, it would publish every draft.
+# INCLUDE_DRAFTS=true
+
+# --- Public site configuration ---
+SITE_URL=http://localhost:3000
+
+# --- Giscus (article comments) ---
+# Values come from https://giscus.app. Leave empty to hide the comments block.
+NEXT_PUBLIC_GISCUS_REPO=
+NEXT_PUBLIC_GISCUS_REPO_ID=
+NEXT_PUBLIC_GISCUS_CATEGORY=
+NEXT_PUBLIC_GISCUS_CATEGORY_ID=
+NEXT_PUBLIC_GISCUS_MAPPING=pathname
