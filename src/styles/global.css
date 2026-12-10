@@ -43,8 +43,7 @@
     "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui,
     sans-serif;
   --font-mono:
-    "Geist Mono Variable", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas,
-    monospace;
+    "Maple Mono", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
   --font-display: var(--font-sans);
 
   --shadow-card-sm: var(--shadow-sm);

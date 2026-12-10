@@ -7,7 +7,8 @@ import { absoluteUrl } from "@/content/url";
 
 import "@fontsource-variable/sora";
 import "@fontsource-variable/noto-sans-sc";
-import "@fontsource-variable/geist-mono";
+import "@fontsource/maple-mono/400.css";
+import "@fontsource/maple-mono/700.css";
 import "../styles/global.css";
 
 function metadataBaseUrl(): URL {
