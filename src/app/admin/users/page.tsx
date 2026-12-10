@@ -67,7 +67,7 @@ function UserActions({
         const trigger = {
           label: isSelf ? `${action.label}（自己）` : action.label,
           icon,
-          variant: action.kind === "ban" ? ("outline" as const) : ("ghost" as const),
+          variant: "outline" as const,
           size: "sm" as const,
           disabled,
           title: action.availability.reason ?? undefined,
@@ -165,13 +165,11 @@ export default async function AdminUsersPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeading
-        title="用户"
-        description="社区账号的角色与状态。管理员不能封禁或降级自己，避免把所有人锁在管理台之外。"
-      />
+      <PageHeading title="用户" />
 
       <FilterBar
         basePath="/admin/users"
+        resetLabel={null}
         fields={[
           {
             kind: "search",
@@ -189,11 +187,6 @@ export default async function AdminUsersPage({
         <EmptyState
           icon={UsersIcon}
           title={filters.query === null ? "还没有社区用户" : "没有匹配的用户"}
-          description={
-            filters.query === null
-              ? "读者第一次使用 GitHub 登录后，账号会出现在这里。"
-              : "换一个用户名或显示名再试，或清空搜索条件。"
-          }
         />
       ) : (
         <>
@@ -232,7 +225,7 @@ export default async function AdminUsersPage({
                     <UserRoleBadge role={user.role} />
                   </TableCell>
                   <TableCell>
-                    <div className="flex flex-col gap-1">
+                    <div className="flex flex-col items-start gap-1">
                       <UserStatusBadge status={user.status} />
                       {user.bannedReason !== null && user.bannedReason !== "" ? (
                         <span className="max-w-[14rem] whitespace-normal text-[0.7rem] leading-snug text-fg-subtle">
@@ -268,10 +261,6 @@ export default async function AdminUsersPage({
           />
         </>
       )}
-
-      <p className="text-[0.78rem] leading-relaxed text-fg-muted">
-        提示：不能对自己的账号执行封禁或降级操作，相关按钮已禁用；服务端也会拒绝这类请求。
-      </p>
     </div>
   );
 }
