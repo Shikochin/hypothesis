@@ -31,8 +31,12 @@ pnpm db:seed                       # optional: sample users, annotations and a r
 pnpm dev                           # content watcher + Next dev server on :3000
 ```
 
-Open <http://localhost:3000>. To see the dashboard, sign in through GitHub after
-filling in the OAuth variables — or promote a seeded account locally:
+Open <http://localhost:3000>. After seeding the local database, open
+<http://localhost:3000/admin> to sign in as the seeded `hypothesis-admin` account.
+This development-only shortcut is limited to loopback URLs and issues a regular
+session; production always uses GitHub OAuth. Configure the OAuth variables and
+`ADMIN_GITHUB_LOGINS` for a real GitHub sign-in. To use another seeded account,
+promote it locally:
 
 ```bash
 pnpm exec wrangler d1 execute DB --local \
