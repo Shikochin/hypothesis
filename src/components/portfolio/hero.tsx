@@ -72,11 +72,6 @@ export function PortfolioHero() {
               </a>
             </Button>
           ) : null}
-          {socials.email ? (
-            <Button asChild size="sm" variant="secondary">
-              <a href={`mailto:${socials.email}`}>邮件</a>
-            </Button>
-          ) : null}
         </div>
       </div>
 
