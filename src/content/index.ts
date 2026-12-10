@@ -5,6 +5,7 @@
  * (`src/content/generated`, produced by `scripts/build-content.ts`), never from
  * the filesystem. That keeps the Cloudflare Worker free of IO for article data.
  */
+import { friends } from "@/content/generated/friends";
 import { githubActivity } from "@/content/generated/github";
 import { pages, pagesBySlug, pageLoaders } from "@/content/generated/pages";
 import { portfolioConfig } from "@/content/generated/portfolio";
@@ -14,6 +15,7 @@ import { toTermSlug } from "@/content/terms";
 export { absoluteUrl, getSiteUrl } from "@/content/url";
 import type {
   ArchiveYear,
+  Friend,
   GitHubActivity,
   MdxModule,
   PageMeta,
@@ -29,6 +31,10 @@ export const github: GitHubActivity | null = githubActivity;
 
 export function getSite(): SiteConfig {
   return siteConfig;
+}
+
+export function getFriends(): Friend[] {
+  return friends;
 }
 
 export function getAllPosts(): PostMeta[] {

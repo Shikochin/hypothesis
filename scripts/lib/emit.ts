@@ -6,7 +6,7 @@ import type { CompiledContent, ContentBuild } from "./content";
 import type { PageMeta, PostMeta } from "@/content/types";
 
 export const HEADER = `// AUTO-GENERATED FILE — do not edit by hand.
-// Source of truth: content/**/*.mdx and content/config/site.yaml
+// Source of truth: content/**
 // Regenerate with \`pnpm content:build\`.
 `;
 
@@ -58,6 +58,14 @@ function portfolioFile(portfolio: ContentBuild["portfolio"]): string {
 import type { PortfolioConfig } from "@/content/types";
 
 export const portfolioConfig: PortfolioConfig = ${jsonLiteral(portfolio)};
+`;
+}
+
+function friendsFile(friends: ContentBuild["friends"]): string {
+  return `${HEADER}
+import type { Friend } from "@/content/types";
+
+export const friends: Friend[] = ${jsonLiteral(friends)};
 `;
 }
 
@@ -122,6 +130,7 @@ export async function emitContent(root: string, build: ContentBuild): Promise<Em
 
   await write("site.ts", siteFile(build.site));
   await write("portfolio.ts", portfolioFile(build.portfolio));
+  await write("friends.ts", friendsFile(build.friends));
   await write("github.ts", githubFile(build.github));
   await write("search-index.json", `${jsonLiteral(build.searchIndex)}\n`);
 

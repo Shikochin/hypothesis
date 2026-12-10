@@ -19,6 +19,7 @@ import { inspectImageFile } from "./image-size";
 import type { ImageDimensions } from "./image-size";
 import { fetchGitHubActivity } from "./github";
 import {
+  friendsSchema,
   pageFrontmatterSchema,
   portfolioConfigSchema,
   postFrontmatterSchema,
@@ -27,6 +28,7 @@ import {
 import { RESERVED_PAGE_SLUGS } from "@/content/terms";
 import type {
   ContentStats,
+  Friend,
   GitHubActivity,
   Heading,
   PageMeta,
@@ -42,6 +44,7 @@ export const POSTS_DIR = path.join(CONTENT_ROOT, "posts");
 export const PAGES_DIR = path.join(CONTENT_ROOT, "pages");
 export const SITE_CONFIG_FILE = path.join(CONTENT_ROOT, "config", "site.yaml");
 export const PORTFOLIO_CONFIG_FILE = path.join(CONTENT_ROOT, "config", "portfolio.yaml");
+export const FRIENDS_CONFIG_FILE = path.join(CONTENT_ROOT, "config", "friends.json");
 export const GENERATED_DIR = path.join("src", "content", "generated");
 
 /** Characters of body text kept per article in the client search index. */
@@ -74,6 +77,7 @@ export type ContentBuild = {
   pages: CompiledContent<PageMeta>[];
   site: SiteConfig;
   portfolio: PortfolioConfig;
+  friends: Friend[];
   github?: GitHubActivity;
   searchIndex: SearchIndex;
   stats: ContentStats;
@@ -423,6 +427,38 @@ export async function loadPortfolioConfig(
   return { ...parsed.data, hero: { ...parsed.data.hero, ...banner } };
 }
 
+/**
+ * Friend links are optional: a repository without the file renders the empty
+ * state on `/friends` instead of failing the build.
+ */
+export async function loadFriends(root: string): Promise<Friend[]> {
+  const file = path.join(root, FRIENDS_CONFIG_FILE);
+  let raw: string;
+  try {
+    raw = await readFile(file, "utf8");
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "ENOENT") return [];
+    throw error;
+  }
+
+  let data: unknown;
+  try {
+    data = JSON.parse(raw);
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error);
+    throw new ContentError(`Invalid JSON: ${FRIENDS_CONFIG_FILE}`, [reason]);
+  }
+
+  const parsed = friendsSchema.safeParse(data);
+  if (!parsed.success) {
+    throw new ContentError(
+      "Invalid friends configuration",
+      formatZodIssues(FRIENDS_CONFIG_FILE, parsed.error),
+    );
+  }
+  return parsed.data;
+}
+
 /** GitHub login from a profile URL, e.g. `https://github.com/Shikochin` → `Shikochin`. */
 function githubLogin(url: string | undefined): string | undefined {
   const segment = url?.replace(/\/+$/, "").split("/").pop();
@@ -659,6 +695,7 @@ export async function buildContentTree(root: string): Promise<ContentBuild> {
 
   const site = await loadSiteConfig(root);
   const portfolio = await loadPortfolioConfig(root, warnings);
+  const friends = await loadFriends(root);
   const github = await loadGitHubActivity(site, warnings);
   const allPosts = await buildPosts(root, site, errors);
   const allPages = await buildPages(root, errors);
@@ -707,6 +744,7 @@ export async function buildContentTree(root: string): Promise<ContentBuild> {
     pages,
     site,
     portfolio,
+    friends,
     github,
     searchIndex: buildSearchIndex(
       posts.map((post) => post.meta),

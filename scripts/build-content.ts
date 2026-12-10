@@ -89,7 +89,7 @@ void run();
 
 const watcher = watch(path.join(root, "content"), { recursive: true }, (_event, filename) => {
   if (!filename) return;
-  if (!/\.(mdx|ya?ml)$/.test(filename)) return;
+  if (!/\.(mdx|ya?ml|json)$/.test(filename)) return;
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => void rebuild(filename), 120);
 });

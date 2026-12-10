@@ -53,8 +53,9 @@ For every `content/posts/*.mdx` and `content/pages/*.mdx` it:
    running `remark-gfm`, `rehype-slug`, `rehype-autolink-headings`, Shiki (dual
    light/dark themes, zero client cost) and two small local rehype plugins that
    collect headings and wrap code blocks with a copy-button frame;
-6. writes `src/content/generated/posts/<slug>.ts` plus a typed index
-   (`posts.ts`, `pages.ts`), `site.ts` and `search-index.json`.
+6. writes `src/content/generated/posts/<slug>.ts` plus typed indexes
+   (`posts.ts`, `pages.ts`), `site.ts`, `portfolio.ts`, `friends.ts` and
+   `search-index.json`.
 
 Generated modules carry `// @ts-nocheck`; they are typed through the
 `MdxModule` contract instead (`src/content/types.ts`).

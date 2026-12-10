@@ -39,6 +39,7 @@ export const RESERVED_PAGE_SLUGS = new Set([
   "admin",
   "posts",
   "tags",
+  "friends",
   "archive",
   "search",
   "feed.xml",

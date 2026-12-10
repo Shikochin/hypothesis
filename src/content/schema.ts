@@ -177,6 +177,34 @@ export const portfolioConfigSchema = z.strictObject({
     .default([]),
 });
 
+/**
+ * Friend links shown on `/friends`, validated from
+ * `content/config/friends.json`.
+ */
+export const friendSchema = z.strictObject({
+  name: z.string().trim().min(1).max(60),
+  /** Optional one-liner; the card hides the line when empty. */
+  description: z.string().trim().max(160).default(""),
+  url: z
+    .url()
+    .refine((value) => /^https?:\/\//i.test(value), "must be an http(s) URL"),
+  /** Absolute URL or a path under /public; omitted renders an initial. */
+  avatar: z.string().trim().min(1).max(500).optional(),
+});
+
+export const friendsSchema = z
+  .array(friendSchema)
+  .max(100)
+  .superRefine((friends, ctx) => {
+    const seen = new Set<string>();
+    for (const [index, friend] of friends.entries()) {
+      if (seen.has(friend.url)) {
+        ctx.addIssue({ code: "custom", message: "duplicate url", path: [index, "url"] });
+      }
+      seen.add(friend.url);
+    }
+  });
+
 export type PostFrontmatter = z.infer<typeof postFrontmatterSchema>;
 export type PageFrontmatter = z.infer<typeof pageFrontmatterSchema>;
 export type SiteConfigInput = z.infer<typeof siteConfigSchema>;

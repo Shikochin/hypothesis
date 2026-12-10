@@ -9,7 +9,8 @@ Git.
 | Path | Serves | Notes |
 | --- | --- | --- |
 | `content/posts/*.mdx` | `/posts/<slug>` | Articles. Slug defaults to the file name. |
-| `content/pages/*.mdx` | `/<slug>` | Standalone pages (about, friends, …). |
+| `content/pages/*.mdx` | `/<slug>` | Standalone pages (about, contact, …). |
+| `content/config/friends.json` | `/friends` | Friend links: name, description, url, optional avatar. |
 | `content/config/site.yaml` | — | Title, tagline, nav, author, footer, features. |
 | `public/images/` | `/images/…` | Article images, covers, avatars. |
 | `public/files/` | `/files/…` | Downloadable files, videos. |
@@ -33,6 +34,27 @@ the date, a placeholder description and `draft: true`, so an unfinished post
 never reaches the production build. Edit the frontmatter and body, then flip
 `draft` to `false` (or pass `--publish`) when it is ready. Existing files are
 never overwritten: an explicit `--slug` that already exists is rejected.
+
+## Friends page
+
+`content/config/friends.json` is a JSON array; the page lives at `/friends` and
+the dock entry is defined in `content/config/site.yaml`.
+
+```json
+[
+  {
+    "name": "Example",
+    "description": "A blog about building things.",
+    "url": "https://example.com",
+    "avatar": "https://example.com/avatar.png"
+  }
+]
+```
+
+`name` and `url` are required, `url` must be `http(s)`, `description` is optional
+(≤160 chars) and `avatar` is optional (absolute URL or a path under `/public`).
+Without an avatar the card shows the first character of the name. Duplicate URLs
+fail the build.
 
 ## Frontmatter reference (posts)
 
@@ -81,9 +103,9 @@ seo: { … }
 ---
 ```
 
-Page slugs are validated against the route table: `posts`, `tags`, `archive`,
-`search`, `admin`, `api`, `images`, `icons`, `files`, `feed.xml`, `sitemap.xml`,
-`robots.txt`, `login`, `auth` are reserved and cannot be used.
+Page slugs are validated against the route table: `posts`, `tags`, `friends`,
+`archive`, `search`, `admin`, `api`, `images`, `icons`, `files`, `feed.xml`,
+`sitemap.xml`, `robots.txt`, `login`, `auth` are reserved and cannot be used.
 
 ### Slug rules
 

@@ -25,6 +25,9 @@ nav:
   - label: "标签"
     href: "/tags"
     icon: "tags"
+  - label: "友链"
+    href: "/friends"
+    icon: "link"
 
 footer:
   since: 2021

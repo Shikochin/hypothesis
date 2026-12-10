@@ -48,6 +48,14 @@ async function writePage(name: string, contents: string) {
   await writeFile(path.join(root, "content", "pages", name), contents, "utf8");
 }
 
+async function writeFriends(value: unknown) {
+  await writeFile(
+    path.join(root, "content", "config", "friends.json"),
+    JSON.stringify(value),
+    "utf8",
+  );
+}
+
 beforeEach(async () => {
   root = await mkdtemp(path.join(tmpdir(), "hypothesis-content-"));
   await mkdir(path.join(root, "content", "posts"), { recursive: true });
@@ -182,6 +190,47 @@ describe("draft handling", () => {
   });
 });
 
+describe("friend links", () => {
+  it("loads entries from content/config/friends.json", async () => {
+    const friends = [
+      {
+        name: "Example",
+        description: "A blog about building things.",
+        url: "https://example.com",
+        avatar: "https://example.com/avatar.png",
+      },
+      { name: "Minimal", description: "", url: "http://example.org" },
+    ];
+    await writeFriends(friends);
+
+    const build = await buildContentTree(root);
+    expect(build.friends).toEqual(friends);
+  });
+
+  it("treats a missing friends file as an empty list", async () => {
+    const build = await buildContentTree(root);
+    expect(build.friends).toEqual([]);
+  });
+
+  it("rejects links that are not http(s)", async () => {
+    await writeFriends([{ name: "Bad", description: "", url: "ftp://example.com" }]);
+    await expect(buildContentTree(root)).rejects.toThrow(/http/);
+  });
+
+  it("rejects duplicate urls", async () => {
+    await writeFriends([
+      { name: "One", description: "", url: "https://example.com" },
+      { name: "Two", description: "", url: "https://example.com" },
+    ]);
+    await expect(buildContentTree(root)).rejects.toThrow(/duplicate/);
+  });
+
+  it("reports invalid JSON with the file name", async () => {
+    await writeFile(path.join(root, "content", "config", "friends.json"), "{", "utf8");
+    await expect(buildContentTree(root)).rejects.toThrow(/Invalid JSON: content\/config\/friends.json/);
+  });
+});
+
 describe("search index", () => {
   it("contains plain text, tags and headings for each published post", async () => {
     await writePost(
@@ -276,6 +325,25 @@ describe("compiled MDX modules", () => {
     expect(source).toContain("@ts-nocheck");
     expect(source).toContain("export default");
     expect(source).not.toMatch(/\brequire\(/);
+  });
+
+  it("frames code blocks with decorative traffic lights", async () => {
+    await writePost(
+      "code-block.mdx",
+      POST_TEMPLATE({
+        title: "Code block",
+        body: "```ts\nconst x = 1;\n```",
+      }),
+    );
+
+    const build = await buildContentTree(root);
+    const source = build.posts[0]!.source;
+
+    expect(source).toContain("code-block__dots");
+    expect(source).toContain("code-block__dot--red");
+    expect(source).toContain("code-block__dot--yellow");
+    expect(source).toContain("code-block__dot--green");
+    expect(source).toContain('"aria-hidden": "true"');
   });
 
   it("keeps custom component imports from the article", async () => {

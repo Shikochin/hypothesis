@@ -123,6 +123,14 @@ export type SiteConfig = {
 
 export type NavIcon = "home" | "posts" | "archive" | "tags" | "link";
 
+/** A friend link shown on `/friends`, from `content/config/friends.json`. */
+export type Friend = {
+  name: string;
+  description: string;
+  url: string;
+  avatar?: string;
+};
+
 /** Home page portfolio content, validated from `content/config/portfolio.yaml`. */
 export type PortfolioConfig = {
   hero: {

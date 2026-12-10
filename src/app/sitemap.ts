@@ -14,6 +14,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: absoluteUrl("/posts"), changeFrequency: "weekly", priority: 0.9 },
     { url: absoluteUrl("/archive"), changeFrequency: "weekly", priority: 0.7 },
     { url: absoluteUrl("/tags"), changeFrequency: "monthly", priority: 0.6 },
+    { url: absoluteUrl("/friends"), changeFrequency: "monthly", priority: 0.5 },
   ];
 
   return [
