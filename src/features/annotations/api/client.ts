@@ -46,7 +46,7 @@ export type SessionPayload = {
   csrfToken: string;
 };
 
-type RequestOptions = {
+export type RequestOptions = {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
   signal?: AbortSignal;
@@ -143,7 +143,8 @@ export function buildLoginUrl(returnTo?: string): string {
 
 // ------------------------------------------------------------------- transport
 
-async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+/** Generic JSON transport over the `{ data } / { error }` envelope. */
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const method = options.method ?? "GET";
   const headers: Record<string, string> = {
     Accept: "application/json",
@@ -310,7 +311,7 @@ function extractThread(payload: unknown): AnnotationThreadDto | null {
 // --------------------------------------------------------------------- reads
 
 export async function fetchSession(options: { signal?: AbortSignal } = {}): Promise<SessionPayload> {
-  const data = await request<unknown>(SESSION_PATH, { signal: options.signal });
+  const data = await apiRequest<unknown>(SESSION_PATH, { signal: options.signal });
   const record = isRecord(data) ? data : {};
   return {
     user: isSessionUser(record.user) ? record.user : null,
@@ -323,7 +324,7 @@ export async function listAnnotations(
   options: { signal?: AbortSignal } = {},
 ): Promise<AnnotationsListResponse> {
   const query = new URLSearchParams({ slug: articleSlug });
-  const data = await request<unknown>(`/api/annotations?${query.toString()}`, {
+  const data = await apiRequest<unknown>(`/api/annotations?${query.toString()}`, {
     signal: options.signal,
   });
   const record = isRecord(data) ? data : {};
@@ -340,7 +341,7 @@ export async function fetchAnnotationThread(
   annotationId: string,
   options: { signal?: AbortSignal } = {},
 ): Promise<AnnotationThreadDto> {
-  const data = await request<unknown>(
+  const data = await apiRequest<unknown>(
     `/api/annotations/${encodeURIComponent(annotationId)}`,
     { signal: options.signal },
   );
@@ -358,7 +359,7 @@ export async function fetchAnnotationThread(
 // -------------------------------------------------------------------- writes
 
 export async function createAnnotation(input: CreateAnnotationInput): Promise<AnnotationDto> {
-  const data = await request<unknown>("/api/annotations", { method: "POST", body: input });
+  const data = await apiRequest<unknown>("/api/annotations", { method: "POST", body: input });
   const annotation = extractAnnotation(data);
   if (!annotation) {
     throw new ApiError({
@@ -374,7 +375,7 @@ export async function replyToAnnotation(
   annotationId: string,
   input: Omit<CreateCommentInput, "annotationId">,
 ): Promise<AnnotationCommentDto> {
-  const data = await request<unknown>(
+  const data = await apiRequest<unknown>(
     `/api/annotations/${encodeURIComponent(annotationId)}/comments`,
     {
       method: "POST",
@@ -393,17 +394,38 @@ export async function replyToAnnotation(
 }
 
 export async function deleteAnnotation(annotationId: string): Promise<void> {
-  await request<void>(`/api/annotations/${encodeURIComponent(annotationId)}`, {
+  await apiRequest<void>(`/api/annotations/${encodeURIComponent(annotationId)}`, {
     method: "DELETE",
   });
 }
 
 export async function deleteComment(commentId: string): Promise<void> {
-  await request<void>(`/api/comments/${encodeURIComponent(commentId)}`, {
+  await apiRequest<void>(`/api/comments/${encodeURIComponent(commentId)}`, {
     method: "DELETE",
   });
 }
 
+export async function setAnnotationCommentLike(
+  commentId: string,
+  liked: boolean,
+): Promise<{ likeCount: number; likedByMe: boolean }> {
+  const data = await apiRequest<unknown>(`/api/comments/${encodeURIComponent(commentId)}/like`, {
+    method: liked ? "POST" : "DELETE",
+  });
+  if (
+    !isRecord(data) ||
+    typeof data.likeCount !== "number" ||
+    typeof data.likedByMe !== "boolean"
+  ) {
+    throw new ApiError({
+      code: "server_error",
+      status: 200,
+      message: "服务器返回了无法识别的点赞数据。",
+    });
+  }
+  return { likeCount: data.likeCount, likedByMe: data.likedByMe };
+}
+
 export async function reportContent(input: CreateReportInput): Promise<void> {
-  await request<void>("/api/reports", { method: "POST", body: input });
+  await apiRequest<void>("/api/reports", { method: "POST", body: input });
 }

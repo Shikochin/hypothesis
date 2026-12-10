@@ -45,7 +45,6 @@ export async function GET(request: Request): Promise<Response> {
       viewerId: user?.id ?? null,
       isModerator: canModerate(user),
     });
-
     return json({
       annotations: rows.map((row) => toAnnotationDto(row, user)),
       viewer: user,

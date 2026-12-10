@@ -14,6 +14,14 @@
             "service": "hypothesis",
         },
     ],
+    "r2_buckets": [
+        {
+            "binding": "MEDIA",
+            // Create with `wrangler r2 bucket create hypothesis-media`.
+            // Locally Miniflare simulates the bucket under `.wrangler/state`.
+            "bucket_name": "hypothesis-media",
+        },
+    ],
     "d1_databases": [
         {
             "binding": "DB",

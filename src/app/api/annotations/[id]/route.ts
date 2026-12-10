@@ -18,6 +18,7 @@ import {
   updateAnnotationStatus,
 } from "@/server/database/repositories/annotations";
 import { listCommentsByAnnotation } from "@/server/database/repositories/comments";
+import { listCommentLikes } from "@/server/database/repositories/comment-likes";
 
 import { canDelete, canModerate, canSeeAnnotation } from "@/server/auth/permissions";
 import { getSessionUser } from "@/server/auth/session";
@@ -64,10 +65,13 @@ export async function GET(request: Request, ctx: RouteContext): Promise<Response
     const comments = await listCommentsByAnnotation(context.db, id, {
       isModerator: canModerate(user),
     });
+    const likes = await listCommentLikes(context.db, id, user?.id ?? null);
 
     return json({
       annotation: toAnnotationDto(annotation, user),
-      comments: comments.map((comment) => toCommentDto(comment, user)),
+      comments: comments.map((comment) =>
+        toCommentDto(comment, user, likes.get(comment.id) ?? { count: 0, liked: false }),
+      ),
     });
   });
 }

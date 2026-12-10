@@ -26,7 +26,7 @@ import {
   MAX_SELECTED_TEXT,
   MIN_SELECTED_TEXT,
 } from "../lib/text-anchor";
-import type { CreateAnnotationInput } from "../types";
+import type { AnnotationCommentDto, CreateAnnotationInput } from "../types";
 import { useAnnotations } from "../hooks/useAnnotations";
 import {
   readThreadState,
@@ -90,6 +90,10 @@ function trimSelectionOffsets(
  * `children` is passed through by reference and never cloned, wrapped per text
  * node, or re-rendered by annotation state: React can skip it because the
  * element identity never changes, and no DOM node inside the scope is mutated.
+ *
+ * The annotation list itself is closed by default; the floating pill opens it.
+ * Wide screens get a non-modal right-hand panel, narrow screens the bottom
+ * sheet — both are owned by `AnnotationSidebar`.
  */
 export function AnnotationLayer({
   articleSlug,
@@ -112,7 +116,7 @@ export function AnnotationLayer({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoveredId, setHoveredId] = useState<string | null>(null);
   const [popoverAnchor, setPopoverAnchor] = useState<Box | null>(null);
-  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [statusMessage, setStatusMessage] = useState("");
   const [loginHref, setLoginHref] = useState(buildLoginUrl("/"));
   const hoverFrame = useRef<(() => void) | null>(null);
@@ -383,6 +387,18 @@ export function AnnotationLayer({
     [annotationsApi],
   );
 
+  const likeComment = useCallback(
+    async (comment: AnnotationCommentDto) => {
+      if (!canAnnotate) {
+        setStatusMessage(banned ? "账号受限，暂无法点赞。" : "请先登录后再点赞。");
+        return;
+      }
+      const result = await threads.setLike(comment.annotationId, comment.id, !comment.likedByMe);
+      if (!result.ok) setStatusMessage(result.message);
+    },
+    [banned, canAnnotate, threads],
+  );
+
   const replyToAnnotation = useCallback(
     async (annotationId: string, content: string, parentId: string | null) => {
       const result = await threads.reply(annotationId, content, parentId);
@@ -515,8 +531,8 @@ export function AnnotationLayer({
           onDelete={(annotationId) => void deleteAnnotation(annotationId)}
           onRetry={annotationsApi.reload}
           onReported={() => setStatusMessage("举报已提交，感谢反馈")}
-          mobileOpen={mobileSidebarOpen}
-          onMobileOpenChange={setMobileSidebarOpen}
+          open={sidebarOpen}
+          onOpenChange={setSidebarOpen}
         />
 
         <Button
@@ -524,13 +540,17 @@ export function AnnotationLayer({
           variant="secondary"
           size="sm"
           className={cn(
-            // Compact pill: at narrow widths it only covers a corner of the last
-            // line, and from 2xl the permanent rail replaces it entirely.
-            "fixed bottom-5 right-4 z-30 gap-1.5 2xl:hidden",
-            mobileSidebarOpen && "hidden",
+            // Compact pill. On phones the site dock (pinned to bottom-4, about
+            // 3rem tall) reaches the right edge and would cover it, so the pill
+            // sits above it; from sm the dock is narrow enough to leave the
+            // corner free and the pill returns to the bottom. It steps aside as
+            // soon as the list is open: the panel closes itself through its own
+            // button, the sheet through its overlay.
+            "fixed bottom-20 right-4 z-30 gap-1.5 sm:bottom-5",
+            sidebarOpen && "hidden",
           )}
           aria-label={`打开批注列表，共 ${annotationsApi.annotations.length} 条`}
-          onClick={() => setMobileSidebarOpen(true)}
+          onClick={() => setSidebarOpen(true)}
         >
           <MessageSquareIcon aria-hidden />
           <span className="tabular-nums" aria-hidden>
@@ -568,6 +588,7 @@ export function AnnotationLayer({
             onDeleteComment={(commentId) =>
               deleteComment(activeAnnotation.id, commentId)
             }
+            onLikeComment={(comment) => void likeComment(comment)}
           />
         ) : null}
 

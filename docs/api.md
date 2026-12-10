@@ -3,7 +3,8 @@
 All routes are same-origin JSON endpoints served by the Cloudflare Worker.
 Successful responses use `{ "data": ... }`, failures use
 `{ "error": { "code", "message", "fields?" } }` (see
-`src/features/annotations/types.ts` for the exact types).
+`src/features/annotations/types.ts`; article comments use
+`src/features/comments/types.ts`).
 
 ## Conventions
 
@@ -32,6 +33,15 @@ extra envelope:
 | `GET /api/annotations/<id>` | `{ annotation: AnnotationDto, comments: AnnotationCommentDto[] }` |
 | `POST /api/annotations/<id>/comments` | `AnnotationCommentDto` (201) |
 | `PATCH /api/annotations/<id>` | `AnnotationDto` |
+| `GET /api/posts/<slug>/comments` | `{ comments: PostCommentDto[] }` |
+| `POST /api/posts/<slug>/comments` | `PostCommentDto` (201) |
+| `DELETE /api/posts/<slug>/comments/<id>` | 204 |
+| `POST /api/posts/<slug>/comments/<id>/like` | `{ likeCount, likedByMe }` |
+| `DELETE /api/posts/<slug>/comments/<id>/like` | `{ likeCount, likedByMe }` |
+| `POST /api/comments/<id>/like` | `{ likeCount, likedByMe }` |
+| `DELETE /api/comments/<id>/like` | `{ likeCount, likedByMe }` |
+| `POST /api/uploads` | `{ url }` (201), multipart `file` |
+| `GET /api/media/<key>` | the image bytes (immutable cache) |
 | `DELETE` endpoints | `204` with an empty body |
 | `POST /api/reports` | `AnnotationReportDto` (201) |
 | `GET /api/admin/stats` | `{ annotations: { total, active, hidden, deleted, orphaned, last7Days }, users: {…}, reports: {…}, comments: {…} }` |
@@ -63,6 +73,15 @@ broken redirect.
 | `POST` | `/api/annotations/<id>/comments` | Reply. Body `{ content, parentId? }`. Depth limit 3, ≤200 comments per thread. |
 | `DELETE` | `/api/comments/<id>` | Author or admin only. Soft delete, keeps the thread readable. |
 | `PATCH` | `/api/comments/<id>` | Admin only. Body `{ status: "active" \| "hidden" }`. |
+| `GET` | `/api/posts/<slug>/comments` | Public comment list. Deleted comments stay as placeholders; hidden ones are dropped unless the viewer moderates. |
+| `POST` | `/api/posts/<slug>/comments` | Body `{ content, parentId? }`. Requires login; 30/hour. Replies nest up to 8 levels; depth always comes from the stored parent. Deleted or hidden parents close the thread. |
+| `DELETE` | `/api/posts/<slug>/comments/<id>` | Author or admin only. Soft delete; an admin also retires the replies. 204. |
+| `POST` | `/api/posts/<slug>/comments/<id>/like` | Requires login; idempotent. Only active comments. 120/hour. |
+| `DELETE` | `/api/posts/<slug>/comments/<id>/like` | Takes the like back; idempotent. |
+| `POST` | `/api/comments/<id>/like` | Like a comment inside an annotation thread. Requires login; idempotent; 120/hour. |
+| `DELETE` | `/api/comments/<id>/like` | Takes that like back; idempotent. |
+| `POST` | `/api/uploads` | One image (`file`, ≤4 MB, PNG/JPEG/WebP/GIF/AVIF). Requires login; 20/hour. Returns `{ url }` for `![alt](url)` in the body. |
+| `GET` | `/api/media/<key>` | Serves an uploaded image. Only server-shaped keys are accepted; `Cache-Control: immutable`. |
 
 ## Reports
 

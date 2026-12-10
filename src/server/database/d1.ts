@@ -43,6 +43,8 @@ export interface D1Database {
 /** Environment bindings and secrets available to the Worker. */
 export type Bindings = {
   DB: D1Database;
+  /** R2 bucket for images pasted into comments (optional: uploads are 503 without it). */
+  MEDIA?: import("@/server/media/types").MediaBucket;
   /** Public origin, e.g. `https://blog.example.com`. */
   SITE_URL?: string;
   /** GitHub OAuth app credentials. */

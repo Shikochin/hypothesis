@@ -1,6 +1,6 @@
 "use client";
 
-import { Loader2Icon, SendIcon } from "lucide-react";
+import { ImagePlusIcon, Loader2Icon, SendIcon } from "lucide-react";
 import { useCallback, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement } from "react";
 import { z } from "zod";
@@ -10,6 +10,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { cn } from "@/lib/utils";
 
 import type { ReplyResult } from "../hooks/useAnnotationThreads";
+import { uploadImage } from "@/features/media/api";
 import { ANNOTATION_LIMITS } from "../types";
 
 const contentSchema = z.object({
@@ -45,11 +46,13 @@ export function CommentComposer({
 }: CommentComposerProps): ReactElement {
   const [content, setContent] = useState("");
   const [pending, setPending] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fieldId = useId();
   const counterId = useId();
   const errorId = useId();
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const submit = useCallback(async () => {
     if (pending) return;
@@ -82,6 +85,26 @@ export function CommentComposer({
     }
   };
 
+  const attachImage = useCallback(
+    async (file: File) => {
+      if (uploading) return;
+      setUploading(true);
+      setError(null);
+      try {
+        const url = await uploadImage(file);
+        setContent((current) => {
+          const prefix = current.length === 0 || current.endsWith("\n") ? "" : "\n";
+          return `${current}${prefix}![图片](${url})`;
+        });
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : "图片上传失败");
+      } finally {
+        setUploading(false);
+      }
+    },
+    [uploading],
+  );
+
   const overLimit = content.length > ANNOTATION_LIMITS.contentMax;
 
   return (
@@ -105,6 +128,12 @@ export function CommentComposer({
           if (error) setError(null);
         }}
         onKeyDown={onKeyDown}
+        onPaste={(event) => {
+          const file = Array.from(event.clipboardData.files)[0];
+          if (!file || !file.type.startsWith("image/")) return;
+          event.preventDefault();
+          void attachImage(file);
+        }}
         placeholder={placeholder}
         aria-invalid={error ? true : undefined}
         aria-describedby={`${counterId}${error ? ` ${errorId}` : ""}`}
@@ -113,15 +142,43 @@ export function CommentComposer({
       />
 
       <div className="flex items-center justify-between gap-2">
-        <p
-          id={counterId}
-          className={cn(
-            "text-[0.7rem] tabular-nums",
-            overLimit ? "text-danger" : "text-fg-subtle",
-          )}
-        >
-          {content.length}/{ANNOTATION_LIMITS.contentMax}
-        </p>
+        <div className="flex items-center gap-1">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/png,image/jpeg,image/webp,image/gif,image/avif"
+            className="hidden"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = "";
+              if (file) void attachImage(file);
+            }}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="插入图片"
+            title="插入图片"
+            disabled={uploading || pending}
+            onClick={() => fileInputRef.current?.click()}
+          >
+            {uploading ? (
+              <Loader2Icon className="animate-spin" aria-hidden />
+            ) : (
+              <ImagePlusIcon aria-hidden />
+            )}
+          </Button>
+          <p
+            id={counterId}
+            className={cn(
+              "text-[0.7rem] tabular-nums",
+              overLimit ? "text-danger" : "text-fg-subtle",
+            )}
+          >
+            {content.length}/{ANNOTATION_LIMITS.contentMax}
+          </p>
+        </div>
         <div className="flex items-center gap-1.5">
           {onCancel ? (
             <Button type="button" variant="ghost" size="sm" onClick={onCancel}>
@@ -144,6 +201,7 @@ export function CommentComposer({
           {error}
         </p>
       ) : null}
+
     </form>
   );
 }

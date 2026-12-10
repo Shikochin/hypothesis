@@ -1,6 +1,6 @@
 "use client";
 
-import { CornerDownRightIcon, FlagIcon, Trash2Icon } from "lucide-react";
+import { CornerDownRightIcon, FlagIcon, HeartIcon, Trash2Icon } from "lucide-react";
 import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 
@@ -13,7 +13,8 @@ import { cn } from "@/lib/utils";
 import type { DeleteCommentResult, ReplyResult } from "../hooks/useAnnotationThreads";
 import { ANNOTATION_LIMITS } from "../types";
 import type { AnnotationCommentDto } from "../types";
-import { RelativeTime } from "./AnnotationCard";
+import { RelativeTime } from "@/components/ui/relative-time";
+import { RichText } from "@/features/comments/lib/rich-text";
 import { CommentComposer } from "./CommentComposer";
 import { ReportMenu } from "./ReportMenu";
 
@@ -24,6 +25,8 @@ export type CommentThreadProps = {
   onRetry: () => void;
   onReply: (content: string, parentId: string | null) => Promise<ReplyResult>;
   onDeleteComment: (commentId: string) => Promise<DeleteCommentResult>;
+  /** Toggle the viewer's like on one comment. */
+  onLike?: (comment: AnnotationCommentDto) => void;
   className?: string;
 };
 
@@ -82,6 +85,7 @@ export function CommentThread({
   onRetry,
   onReply,
   onDeleteComment,
+  onLike,
   className,
 }: CommentThreadProps): ReactElement {
   const tree = useMemo(() => buildCommentTree(comments), [comments]);
@@ -138,6 +142,7 @@ export function CommentThread({
                 return result;
               }}
               onDelete={handleDelete}
+              onLike={onLike}
             />
           ))}
         </ol>
@@ -158,6 +163,7 @@ type CommentItemProps = {
   onReplyToggle: (commentId: string) => void;
   onReply: (parentId: string, content: string) => Promise<ReplyResult>;
   onDelete: (comment: AnnotationCommentDto) => Promise<void>;
+  onLike?: (comment: AnnotationCommentDto) => void;
 };
 
 function CommentItem({
@@ -166,6 +172,7 @@ function CommentItem({
   onReplyToggle,
   onReply,
   onDelete,
+  onLike,
 }: CommentItemProps): ReactElement {
   const { comment, children, depth } = node;
   const hidden = comment.status === "hidden";
@@ -176,7 +183,7 @@ function CommentItem({
 
   return (
     <li data-comment-id={comment.id} data-depth={depth}>
-      <article className={cn("group", pending && "opacity-70")}>
+      <article className={cn(pending && "opacity-70")}>
         <header className="flex items-center gap-1.5 text-[0.7rem] text-fg-subtle">
           <Avatar className="size-5">
             {comment.author.avatarUrl ? (
@@ -194,15 +201,17 @@ function CommentItem({
           <RelativeTime value={comment.createdAt} />
         </header>
 
-        <p
-          className={cn(
-            "mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed",
-            hidden || deleted ? "text-fg-subtle italic" : "text-fg-muted",
-          )}
-          title={formatTimestamp(comment.createdAt)}
-        >
-          {hidden ? "【已隐藏】" : deleted ? "该回复已删除" : comment.content}
-        </p>
+        {hidden || deleted ? (
+          <p className="mt-1 whitespace-pre-wrap break-words text-sm italic leading-relaxed text-fg-subtle">
+            {hidden ? "【已隐藏】" : "该回复已删除"}
+          </p>
+        ) : (
+          <RichText
+            text={comment.content}
+            className="mt-1 text-fg-muted"
+            title={formatTimestamp(comment.createdAt)}
+          />
+        )}
 
         {pending ? (
           <p className="mt-1 text-[0.7rem] text-fg-subtle" role="status">
@@ -210,7 +219,26 @@ function CommentItem({
           </p>
         ) : null}
 
-        <div className="mt-1 flex items-center gap-1 opacity-0 transition-opacity focus-within:opacity-100 group-hover:opacity-100">
+        <div className="mt-1 flex items-center gap-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className={cn(
+              "h-6 gap-1 px-1.5 text-[0.7rem]",
+              comment.likedByMe ? "text-accent" : "text-fg-subtle hover:text-fg",
+            )}
+            aria-label={comment.likedByMe ? "取消点赞" : "点赞"}
+            aria-pressed={comment.likedByMe}
+            title={comment.likedByMe ? "取消点赞" : "点赞"}
+            onClick={() => onLike?.(comment)}
+            disabled={onLike === undefined}
+          >
+            <HeartIcon className={cn("size-3.5", comment.likedByMe && "fill-current")} aria-hidden />
+            {comment.likeCount > 0 ? (
+              <span className="tabular-nums">{comment.likeCount}</span>
+            ) : null}
+          </Button>
           {canReply ? (
             <Button
               type="button"
@@ -286,6 +314,7 @@ function CommentItem({
               onReplyToggle={onReplyToggle}
               onReply={onReply}
               onDelete={onDelete}
+              onLike={onLike}
             />
           ))}
         </ol>

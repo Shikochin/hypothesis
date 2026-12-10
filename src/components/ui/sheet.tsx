@@ -41,9 +41,12 @@ function SheetContent({
   className,
   children,
   side = "right",
+  showCloseButton = true,
   ...props
 }: ComponentProps<typeof SheetPrimitive.Content> & {
   side?: "top" | "right" | "bottom" | "left";
+  /** Hide the floating close button when the content renders its own. */
+  showCloseButton?: boolean;
 }) {
   return (
     <SheetPortal>
@@ -66,12 +69,14 @@ function SheetContent({
         {...props}
       >
         {children}
-        <SheetPrimitive.Close
-          className="absolute right-4 top-4 grid size-8 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-surface-muted hover:text-fg"
-          aria-label="关闭"
-        >
-          <XIcon className="size-4" />
-        </SheetPrimitive.Close>
+        {showCloseButton ? (
+          <SheetPrimitive.Close
+            className="absolute right-4 top-4 grid size-8 place-items-center rounded-full text-fg-subtle transition-colors hover:bg-surface-muted hover:text-fg"
+            aria-label="关闭"
+          >
+            <XIcon className="size-4" />
+          </SheetPrimitive.Close>
+        ) : null}
       </SheetPrimitive.Content>
     </SheetPortal>
   );

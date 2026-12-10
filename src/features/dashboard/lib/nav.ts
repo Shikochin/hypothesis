@@ -12,6 +12,7 @@ import {
   FlagIcon,
   LayoutDashboardIcon,
   MessageSquareTextIcon,
+  MessagesSquareIcon,
   UsersIcon,
 } from "lucide-react";
 
@@ -40,6 +41,12 @@ export const ADMIN_NAV: readonly AdminNavItem[] = [
     label: "批注",
     description: "审核批注与评论，隐藏、恢复或删除",
     icon: MessageSquareTextIcon,
+  },
+  {
+    href: "/admin/comments",
+    label: "评论",
+    description: "文章评论：隐藏、恢复或查看删除态",
+    icon: MessagesSquareIcon,
   },
   {
     href: "/admin/users",

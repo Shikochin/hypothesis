@@ -1,17 +1,19 @@
 "use client";
 
 import { XIcon } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactElement } from "react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
+import { cn } from "@/lib/utils";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sheet";
 
 import type { DeleteCommentResult, ReplyResult } from "../hooks/useAnnotationThreads";
+import { useMediaQuery } from "../hooks/useMediaQuery";
 import type { Box } from "../lib/range-utils";
 import type { AnnotationCommentDto, AnnotationDto } from "../types";
-import { RelativeTime } from "./AnnotationCard";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { CommentComposer } from "./CommentComposer";
 import { CommentThread, buildCommentTree } from "./CommentThread";
 import { FloatingPanel, FloatingPanelBody, FloatingPanelFooter } from "./FloatingPanel";
@@ -29,21 +31,12 @@ export type AnnotationPopoverProps = {
   onRetry: () => void;
   onReply: (content: string, parentId: string | null) => Promise<ReplyResult>;
   onDeleteComment: (commentId: string) => Promise<DeleteCommentResult>;
+  /** Toggle the viewer's like on a comment in this thread. */
+  onLikeComment: (comment: AnnotationCommentDto) => void;
 };
 
 function useIsMobile(breakpoint = 640): boolean {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return undefined;
-    const media = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
-    const update = () => setIsMobile(media.matches);
-    update();
-    media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
-  }, [breakpoint]);
-
-  return isMobile;
+  return useMediaQuery(`(max-width: ${breakpoint - 1}px)`);
 }
 
 /**
@@ -66,8 +59,12 @@ export function AnnotationPopover({
   onRetry,
   onReply,
   onDeleteComment,
+  onLikeComment,
 }: AnnotationPopoverProps): ReactElement {
   const isMobile = useIsMobile();
+  // `onClose` unmounts us through the layer; keep the dialog mounted until the
+  // exit animation has finished so the sheet can actually slide away.
+  const [sheetClosing, setSheetClosing] = useState(false);
   const openingCommentId = useMemo(
     () => buildCommentTree(comments)[0]?.comment.id ?? null,
     [comments],
@@ -81,6 +78,7 @@ export function AnnotationPopover({
       onRetry={onRetry}
       onReply={onReply}
       onDeleteComment={onDeleteComment}
+      onLike={onLikeComment}
     />
   );
 
@@ -109,16 +107,18 @@ export function AnnotationPopover({
             <Badge variant="soft">{replyCount} 条</Badge>
           </div>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          aria-label="关闭批注详情"
-          title="关闭"
-          onClick={onClose}
-        >
-          <XIcon aria-hidden />
-        </Button>
+        <div className="flex items-center gap-0.5">
+                    <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            aria-label="关闭批注详情"
+            title="关闭"
+            onClick={onClose}
+          >
+            <XIcon aria-hidden />
+          </Button>
+        </div>
       </div>
       <blockquote className="mt-1.5 rounded-md border-l-2 border-accent/60 bg-accent-soft/25 px-2.5 py-1.5 text-xs leading-relaxed text-fg-muted">
         <span className="line-clamp-3 whitespace-pre-wrap">
@@ -135,20 +135,37 @@ export function AnnotationPopover({
   if (isMobile) {
     return (
       <Sheet
-        open
+        open={!sheetClosing}
         onOpenChange={(next) => {
-          if (!next) onClose();
+          if (!next) setSheetClosing(true);
         }}
       >
         <SheetContent
           side="bottom"
+          showCloseButton={false}
           className="flex max-h-[85dvh] flex-col gap-0 p-0"
           aria-label="批注详情"
+          // The layer unmounts this popover the moment `onClose` runs, so hold
+          // the parent off until Radix has played the sheet's slide-out and
+          // removed the content. Without this the sheet vanished on the first
+          // frame while the list sheet animated away properly.
+          onCloseAutoFocus={() => {
+            if (sheetClosing) onClose();
+          }}
         >
-          <SheetHeader className="shrink-0 border-b border-line/70 px-4 py-3">
+          {/* The close sits in the header row, not floating over its border. */}
+          <SheetHeader className="shrink-0 flex-row items-center justify-between gap-2 border-b border-line/70 px-4 py-3">
             <SheetTitle className="text-sm">批注详情</SheetTitle>
+            <div className="flex items-center gap-0.5">
+                            <SheetClose asChild>
+                <Button type="button" variant="ghost" size="icon-sm" aria-label="关闭">
+                  <XIcon aria-hidden />
+                </Button>
+              </SheetClose>
+            </div>
           </SheetHeader>
-          <div className="min-h-0 flex-1 overflow-y-auto">{threadBody}</div>
+          {/* Same inset as the desktop body: the thread itself carries no padding. */}
+          <div className="min-h-0 flex-1 overflow-y-auto px-4 py-3">{threadBody}</div>
           <div className="shrink-0 border-t border-line/70 px-4 py-3">{pinnedComposer}</div>
         </SheetContent>
       </Sheet>

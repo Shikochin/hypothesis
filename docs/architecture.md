@@ -85,15 +85,29 @@ on every request for content that changes once per deployment.
 
 Two discussion systems with different jobs:
 
-| | Giscus | Annotation system |
+| | Comments | Annotation system |
 | --- | --- | --- |
 | Target | the whole article | a specific quoted sentence |
-| Storage | GitHub Discussions | Cloudflare D1 |
-| Identity | GitHub (inside an iframe) | own session, GitHub OAuth |
-| Moderation | GitHub | dashboard + report queue |
+| Storage | Cloudflare D1 (`post_comments`) | Cloudflare D1 (`annotations`) |
+| Identity | site session (GitHub OAuth) | site session (GitHub OAuth) |
+| Shape | nested replies, 8 levels max (the UI indents the first 4) | one thread per annotation, depth 3 |
+| Publishing | immediate (`status = active`); hide/delete is post-hoc moderation | same |
+| Moderation | author delete, admin cascade | dashboard + report queue |
 
-Giscus's authentication lives inside its iframe and is **not** used as a login for
-the main site; the two identity systems never share state.
+Both surfaces share one identity: signing in once is enough to comment and to
+annotate. The article section is rendered by the site (`src/features/comments`)
+instead of a third-party iframe, so the design and the empty/loading states are
+ours, and no comment data lives outside D1.
+
+Likes follow the same shape in both comment stores: one row per (comment, user)
+in `post_comment_likes` / `annotation_comment_likes`, counts derived on read,
+unlike simply deletes the row — so a double submit can never inflate a counter.
+
+Comment bodies accept a small Markdown subset (bold/italic/code/strike, links,
+quotes, lists, images) rendered as React elements — never as HTML — and images
+uploaded from the composer land in R2 behind `/api/media/<key>`. Nothing is held
+for review: a comment is published as `active` and can be hidden afterwards from
+`/admin/comments`.
 
 ## 5. Text anchoring
 
@@ -171,7 +185,8 @@ The client never re-derives permissions: every DTO carries `isMine`, `canDelete`
   worse version of Git and VS Code.
 - **No Git writes from the Worker.** No commits, no GitHub contents API calls.
 - **No articles in D1.** The database never holds a second copy of the content.
-- **No second comment system.** Giscus already owns article-level discussion.
+- **No third comment system.** Article comments and annotations are the only two
+  discussion stores; both are D1 tables behind the site's own session.
 - **No media manager (v1).** Images live in `public/`; R2 is an option if the
   media volume ever justifies it.
 
@@ -180,7 +195,7 @@ The client never re-derives permissions: every DTO carries `isMine`, `canDelete`
 | Failure | Behaviour |
 | --- | --- |
 | Annotation API down | Article renders fully; the annotation UI shows a quiet retry affordance |
-| Giscus not configured | Comments block is omitted (a config hint appears in dev only) |
+| Comment API down | The article renders fully; the comment section shows a quiet retry affordance |
 | Anchor no longer resolvable | Annotation marked orphaned, shown in the sidebar, never drawn on the wrong text |
 | Invalid MDX or frontmatter | Build fails with the file path and field, nothing is deployed |
 | Draft accidentally committed | Excluded from the build unless `INCLUDE_DRAFTS=true` |

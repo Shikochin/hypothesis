@@ -24,6 +24,9 @@ export type RateLimitResult =
 export const RATE_LIMIT_RULES = {
   annotationCreate: { limit: 10, windowSeconds: 3600 },
   commentCreate: { limit: 30, windowSeconds: 3600 },
+  postCommentCreate: { limit: 30, windowSeconds: 3600 },
+  mediaUpload: { limit: 20, windowSeconds: 3600 },
+  likeCreate: { limit: 120, windowSeconds: 3600 },
   reportCreate: { limit: 10, windowSeconds: 3600 },
 } as const satisfies Record<string, RateLimitRule>;
 

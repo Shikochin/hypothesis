@@ -15,6 +15,7 @@ describe("ADMIN_NAV", () => {
     expect(hrefs).toEqual([
       "/admin",
       "/admin/annotations",
+      "/admin/comments",
       "/admin/users",
       "/admin/reports",
       "/admin/activity",

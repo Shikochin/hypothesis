@@ -9,7 +9,7 @@ import { mdxComponents } from "@/components/article/mdx-components";
 import { ReadingProgress } from "@/components/article/reading-progress";
 import { TableOfContents } from "@/components/article/table-of-contents";
 import { PostList } from "@/components/article/post-list";
-import { GiscusComments } from "@/features/comments/giscus";
+import { ArticleComments } from "@/features/comments/article-comments";
 import { AnnotationLayer } from "@/features/annotations/components/AnnotationLayer";
 import {
   getAdjacentPosts,
@@ -183,7 +183,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             ) : null}
 
             {site.features.comments && !post.draft ? (
-              <GiscusComments term={`/posts/${post.slug}`} />
+              <ArticleComments articleSlug={post.slug} />
             ) : null}
           </div>
         </div>

@@ -5,41 +5,16 @@ import { useEffect, useState } from "react";
 import type { ReactElement } from "react";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { RelativeTime } from "@/components/ui/relative-time";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { formatRelativeTime, formatTimestamp } from "@/lib/format";
+import { formatTimestamp } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 import { ANNOTATION_STATUS_LABELS } from "../types";
 import type { AnnotationDto } from "../types";
 import { PENDING_ID_PREFIX } from "../hooks/useAnnotations";
 import { ReportMenu } from "./ReportMenu";
-
-export type RelativeTimeProps = {
-  value: string;
-  className?: string;
-};
-
-/**
- * Relative time, computed after mount only.
- * Rendering it during SSR would make the client markup drift from the server's.
- */
-export function RelativeTime({ value, className }: RelativeTimeProps): ReactElement {
-  const [label, setLabel] = useState(() => formatTimestamp(value));
-
-  useEffect(() => {
-    const update = () => setLabel(formatRelativeTime(value));
-    update();
-    const timer = window.setInterval(update, 60_000);
-    return () => window.clearInterval(timer);
-  }, [value]);
-
-  return (
-    <time dateTime={value} title={formatTimestamp(value)} className={className}>
-      {label}
-    </time>
-  );
-}
 
 export type AnnotationCardProps = {
   annotation: AnnotationDto;
@@ -83,7 +58,7 @@ export function AnnotationCard({
   return (
     <li
       className={cn(
-        "group relative rounded-lg border transition-colors duration-150",
+        "relative rounded-lg border transition-colors duration-150",
         active
           ? "border-accent/70 bg-accent-soft/40"
           : "border-line/70 bg-surface/55 hover:border-line-strong hover:bg-surface/80",
@@ -142,13 +117,15 @@ export function AnnotationCard({
               {replyCount}
               <span className="sr-only">条回复</span>
             </span>
+
+
             {pending ? (
               <span className="ml-1 text-[0.7rem] text-fg-subtle" role="status">
                 发布中…
               </span>
             ) : null}
 
-            <span className="ml-auto flex items-center gap-0.5 opacity-0 transition-opacity duration-150 focus-within:opacity-100 group-hover:opacity-100">
+            <span className="ml-auto flex items-center gap-0.5">
               {onDelete && annotation.canDelete && !deleted ? (
                 <Button
                   type="button"

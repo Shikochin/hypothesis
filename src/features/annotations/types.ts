@@ -56,6 +56,9 @@ export type AnnotationCommentDto = {
   createdAt: string;
   updatedAt: string;
   author: AnnotationAuthor;
+  /** Derived likes, never stored on the comment row. */
+  likeCount: number;
+  likedByMe: boolean;
   /** Viewer-relative permission flags. */
   isMine: boolean;
   canDelete: boolean;

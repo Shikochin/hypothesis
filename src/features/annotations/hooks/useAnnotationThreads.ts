@@ -38,6 +38,8 @@ export type UseAnnotationThreadsResult = {
     parentId?: string | null,
   ) => Promise<ReplyResult>;
   deleteComment: (commentId: string, annotationId: string) => Promise<DeleteCommentResult>;
+  /** Toggle the viewer's like on one comment, optimistic with rollback. */
+  setLike: (annotationId: string, commentId: string, liked: boolean) => Promise<DeleteCommentResult>;
 };
 
 const EMPTY_THREAD: ThreadState = { thread: null, status: "idle", error: null };
@@ -102,6 +104,47 @@ export function useAnnotationThreads(): UseAnnotationThreadsResult {
     [],
   );
 
+  const setLike = useCallback(
+    async (annotationId: string, commentId: string, liked: boolean): Promise<DeleteCommentResult> => {
+      const current = threads[annotationId]?.thread;
+      const target = current?.comments.find((comment: AnnotationCommentDto) => comment.id === commentId);
+      if (!current || !target) return { ok: false, message: "评论不存在或已被删除" };
+
+      const optimistic = {
+        likeCount: Math.max(0, target.likeCount + (liked ? 1 : -1)),
+        likedByMe: liked,
+      };
+      const patch = (values: Partial<AnnotationCommentDto>) =>
+        setThreads((previous) => {
+          const state = previous[annotationId];
+          if (!state?.thread) return previous;
+          return {
+            ...previous,
+            [annotationId]: {
+              ...state,
+              thread: {
+                ...state.thread,
+                comments: state.thread.comments.map((comment) =>
+                  comment.id === commentId ? { ...comment, ...values } : comment,
+                ),
+              },
+            },
+          };
+        });
+
+      patch(optimistic);
+      try {
+        const result = await api.setAnnotationCommentLike(commentId, liked);
+        patch({ likeCount: result.likeCount, likedByMe: result.likedByMe });
+        return { ok: true };
+      } catch (error) {
+        patch({ likeCount: target.likeCount, likedByMe: target.likedByMe });
+        return { ok: false, message: api.toErrorMessage(error) };
+      }
+    },
+    [threads],
+  );
+
   const ensure = useCallback(
     (annotationId: string) => {
       if (!annotationId || annotationId.startsWith("pending-")) return;
@@ -141,6 +184,8 @@ export function useAnnotationThreads(): UseAnnotationThreadsResult {
         status: "active",
         createdAt: now,
         updatedAt: now,
+        likeCount: 0,
+        likedByMe: false,
         author: session.user
           ? {
               id: session.user.id,
@@ -270,8 +315,8 @@ export function useAnnotationThreads(): UseAnnotationThreadsResult {
   );
 
   return useMemo(
-    () => ({ threads, ensure, reload, reply, deleteComment }),
-    [threads, ensure, reload, reply, deleteComment],
+    () => ({ threads, ensure, reload, reply, deleteComment, setLike }),
+    [threads, ensure, reload, reply, deleteComment, setLike],
   );
 }
 

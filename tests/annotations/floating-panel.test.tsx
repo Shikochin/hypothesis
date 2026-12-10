@@ -291,6 +291,7 @@ describe("AnnotationComposer / AnnotationPopover placement", () => {
           onRetry={vi.fn()}
           onReply={async () => ({ ok: true, comment: null })}
           onDeleteComment={async () => ({ ok: true })}
+          onLikeComment={() => {}}
         />,
       );
     });

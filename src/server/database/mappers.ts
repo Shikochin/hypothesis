@@ -7,6 +7,7 @@
  * IP hash, banned reason, …) by accidentally spreading a row into a response.
  */
 
+import type { PostCommentDto } from "@/features/comments/types";
 import type {
   AnnotationAuthor,
   AnnotationCommentDto,
@@ -49,6 +50,22 @@ export type UserRow = {
 export type AdminUserRow = UserRow & {
   annotation_count: number;
   comment_count: number;
+};
+
+export type PostCommentWithAuthorRow = {
+  id: string;
+  article_slug: string;
+  parent_id: string | null;
+  depth: number;
+  content: string;
+  status: string;
+  created_at: string;
+  updated_at: string;
+  author_id: string;
+  author_username: string;
+  author_display_name: string;
+  author_avatar_url: string | null;
+  author_role: string;
 };
 
 export type SessionRow = {
@@ -283,6 +300,7 @@ export function toAnnotationDto(
 export function toCommentDto(
   row: CommentWithAuthorRow,
   viewer: ViewerContext,
+  likes: { count: number; liked: boolean } = { count: 0, liked: false },
 ): AnnotationCommentDto {
   return {
     id: row.id,
@@ -293,6 +311,8 @@ export function toCommentDto(
     createdAt: row.created_at,
     updatedAt: row.updated_at,
     author: toAnnotationAuthor(row),
+    likeCount: likes.count,
+    likedByMe: likes.liked,
     isMine: isMine(viewer, row.author_id),
     canDelete: canDelete(viewer, row.author_id),
     canModerate: canModerate(viewer),
@@ -303,6 +323,29 @@ function excerpt(value: string | null, max = 200): string {
   if (value === null) return "";
   const trimmed = value.trim();
   return trimmed.length <= max ? trimmed : `${trimmed.slice(0, max)}…`;
+}
+
+/** Article comment -> DTO. Same visibility flags as annotation comments. */
+export function toPostCommentDto(
+  row: PostCommentWithAuthorRow,
+  viewer: ViewerContext,
+  likes: { count: number; liked: boolean } = { count: 0, liked: false },
+): PostCommentDto {
+  return {
+    id: row.id,
+    articleSlug: row.article_slug,
+    parentId: row.parent_id,
+    content: row.content,
+    status: asCommentStatus(row.status),
+    depth: row.depth,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+    author: toAnnotationAuthor(row),
+    likeCount: likes.count,
+    likedByMe: likes.liked,
+    isMine: isMine(viewer, row.author_id),
+    canDelete: canDelete(viewer, row.author_id),
+  };
 }
 
 export function toReportDto(row: ReportWithContextRow): AnnotationReportDto {

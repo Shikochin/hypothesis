@@ -78,25 +78,26 @@ get the `admin` role on login. It is the only way to become an admin.
 Without OAuth configured the site still works; annotation sign-in returns a
 clear 503 and the UI shows a disabled state.
 
-## 3. Giscus (article comments)
+## 3. Article comments
 
-1. Make the blog repository **public** and enable Discussions.
-2. Install the Giscus app on the repository.
-3. Open <https://giscus.app>, enter the repository, choose a discussion category
-   (e.g. `Announcements`, mapped by `pathname`) and copy the generated ids.
+Comments are part of the site: they live in D1 (`post_comments`) and use the
+same GitHub OAuth session as annotations, so there is nothing extra to configure.
+Applying the migrations (`pnpm db:migrate` locally, `pnpm db:migrate:remote` in
+production) creates the table. Deploying the Worker is all that is required for
+the section to work.
 
-Put them in `.dev.vars` locally and in the Worker environment for production:
+## 3a. Image storage (comment uploads)
+
+Comment images live in an R2 bucket bound as `MEDIA` in `wrangler.jsonc`.
+Locally Miniflare simulates it, so nothing is needed for `pnpm dev` (restart the
+dev server once after adding the binding). In production:
 
 ```bash
-NEXT_PUBLIC_GISCUS_REPO=owner/repo
-NEXT_PUBLIC_GISCUS_REPO_ID=R_kgDO...
-NEXT_PUBLIC_GISCUS_CATEGORY=Announcements
-NEXT_PUBLIC_GISCUS_CATEGORY_ID=DIC_kwDO...
-NEXT_PUBLIC_GISCUS_MAPPING=pathname
+pnpm exec wrangler r2 bucket create hypothesis-media
 ```
 
-These are public by design (they are rendered into the page). If they are unset,
-the comments block is simply omitted — no placeholder breaks the layout.
+If the binding is missing, `POST /api/uploads` answers 503 and the composer's
+image button reports "图片存储未配置"; comments themselves keep working.
 
 ## 4. Site URL
 
@@ -161,7 +162,6 @@ Configure in the GitHub repository:
 | --- | --- |
 | `SITE_URL` | canonical origin |
 | `ADMIN_GITHUB_LOGINS` | comma separated GitHub logins |
-| `NEXT_PUBLIC_GISCUS_REPO` / `_REPO_ID` / `_CATEGORY` / `_CATEGORY_ID` | from giscus.app |
 
 If you prefer Cloudflare's own Git integration, the build command is
 `pnpm deploy` and the output directory is `.open-next`; the same secrets have to
@@ -198,7 +198,7 @@ are applied by `deploy.yml` before each deploy. Never edit an applied migration.
 | --- | --- |
 | `D1 binding 'DB' is not available` | binding missing in `wrangler.jsonc`, or migrations not applied locally |
 | OAuth redirects back with an error | callback URL mismatch between GitHub app and `SITE_URL` |
-| Comments never appear | Giscus env vars unset, or the repository is private |
+| Comments never appear | migrations not applied: `post_comments` is missing, so the API returns 500 |
 | 500 on `/admin` | not logged in as an admin (`ADMIN_GITHUB_LOGINS`) |
 | Drafts visible in production | `INCLUDE_DRAFTS=true` leaked into the build environment; remove it |
 | Annotations render as orphaned | article body changed since the annotation was written; the text no longer matches |

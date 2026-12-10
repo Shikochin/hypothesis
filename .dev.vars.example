@@ -26,10 +26,4 @@ SESSION_SECRET=
 # --- Public site configuration ---
 SITE_URL=http://localhost:3000
 
-# --- Giscus (article comments) ---
-# Values come from https://giscus.app. Leave empty to hide the comments block.
-NEXT_PUBLIC_GISCUS_REPO=
-NEXT_PUBLIC_GISCUS_REPO_ID=
-NEXT_PUBLIC_GISCUS_CATEGORY=
-NEXT_PUBLIC_GISCUS_CATEGORY_ID=
-NEXT_PUBLIC_GISCUS_MAPPING=pathname
+# Article comments need no configuration: they live in D1 and use the session.
