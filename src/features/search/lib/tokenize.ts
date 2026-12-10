@@ -3,9 +3,10 @@ import type { SearchIndexEntry } from "@/content/types";
 /**
  * Chinese-aware tokenizer for the build-time search index.
  *
- * Latin text is split on non-alphanumeric characters. CJK runs are expanded into
- * overlapping bigrams (`批注系统` → `批注`, `注系`, `系统`) plus single characters,
- * which matches how Chinese readers type partial queries without a word segmenter.
+ * Latin text is split on non-alphanumeric characters, and queries match word
+ * prefixes: `h` finds `hello`. CJK runs are expanded into overlapping bigrams
+ * (`批注系统` → `批注`, `注系`, `系统`) plus single characters, which matches how
+ * Chinese readers type partial queries without a word segmenter.
  */
 
 const CJK_RUN = /[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff\u3040-\u30ff]+/gu;
@@ -96,10 +97,19 @@ export type SearchResult = {
   snippet: string;
 };
 
+/** Exact token match or a word prefix, so `h` matches `hello`. */
+function matchesTokenPrefix(tokens: Set<string>, term: string): boolean {
+  if (tokens.has(term)) return true;
+  for (const token of tokens) {
+    if (token.startsWith(term)) return true;
+  }
+  return false;
+}
+
 function snippetFor(entry: SearchIndexEntry, terms: string[]): string {
   const haystack = entry.excerpt || entry.description;
   const lower = haystack.toLowerCase();
-  const hit = terms.find((term) => term.length > 1 && lower.includes(term));
+  const hit = terms.find((term) => lower.includes(term));
   if (!hit) return haystack;
   const at = Math.max(0, lower.indexOf(hit) - 24);
   const slice = haystack.slice(at, at + 110);
@@ -107,8 +117,9 @@ function snippetFor(entry: SearchIndexEntry, terms: string[]): string {
 }
 
 /**
- * Rank entries. A result must contain at least one query token; results matching
- * every token are pushed to the top so "批注 系统" is not diluted by unrelated hits.
+ * Rank entries. A result must match at least one query term by word prefix;
+ * results matching every term are pushed to the top so "批注 系统" is not diluted
+ * by unrelated hits.
  */
 export function search(prepared: SearchableEntry[], query: string, limit = 20): SearchResult[] {
   const raw = query.trim();
@@ -117,26 +128,23 @@ export function search(prepared: SearchableEntry[], query: string, limit = 20): 
   const terms = tokenizeQuery(raw);
   if (terms.length === 0) return [];
 
-  const meaningful = terms.filter((term) => term.length > 1 || /[\u3400-\u9fff]/.test(term));
-  if (meaningful.length === 0) return [];
-
   const scored: Array<SearchResult & { matched: number }> = [];
 
   for (const item of prepared) {
     let score = 0;
     let matched = 0;
 
-    for (const term of meaningful) {
+    for (const term of terms) {
       let hit = false;
-      if (item.titleTokens.has(term)) {
+      if (matchesTokenPrefix(item.titleTokens, term)) {
         score += 8;
         hit = true;
       }
-      if (item.metaTokens.has(term)) {
+      if (matchesTokenPrefix(item.metaTokens, term)) {
         score += 3;
         hit = true;
       }
-      if (item.bodyTokens.has(term)) {
+      if (matchesTokenPrefix(item.bodyTokens, term)) {
         score += 1;
         hit = true;
       }
@@ -147,13 +155,13 @@ export function search(prepared: SearchableEntry[], query: string, limit = 20): 
 
     // Reward coverage of the whole query, and exact title/description hits.
     score += matched * 2;
-    if (item.normalizedText.includes(normalize(raw))) score += 12;
+    if (raw.length > 1 && item.normalizedText.includes(normalize(raw))) score += 12;
 
     scored.push({
       entry: item.entry,
       score,
       matched,
-      snippet: snippetFor(item.entry, meaningful),
+      snippet: snippetFor(item.entry, terms),
     });
   }
 
@@ -164,9 +172,7 @@ export function search(prepared: SearchableEntry[], query: string, limit = 20): 
 
 /** Splits text into alternating plain / highlighted segments for rendering. */
 export function highlightSegments(text: string, query: string): Array<{ text: string; hit: boolean }> {
-  const terms = tokenizeQuery(query)
-    .filter((term) => term.length > 1 || /[\u3400-\u9fff]/.test(term))
-    .sort((a, b) => b.length - a.length);
+  const terms = tokenizeQuery(query).sort((a, b) => b.length - a.length);
   if (terms.length === 0) return [{ text, hit: false }];
 
   const lower = text.toLowerCase();

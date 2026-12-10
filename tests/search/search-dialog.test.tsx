@@ -125,6 +125,15 @@ describe("SearchDialog", () => {
     expect(found[0]?.textContent).toContain("用 Git 写博客");
   });
 
+  it("matches a single-letter prefix", async () => {
+    await mount(true);
+    await type("g");
+
+    const found = options();
+    expect(found).toHaveLength(1);
+    expect(found[0]?.getAttribute("href")).toBe("/posts/git");
+  });
+
   it("says so when nothing matches", async () => {
     await mount(true);
     await type("不存在的关键词组合");

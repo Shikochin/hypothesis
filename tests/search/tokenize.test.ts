@@ -86,6 +86,21 @@ describe("search", () => {
     expect(results.map((result) => result.entry.slug)).toContain("annotations");
   });
 
+  it("matches latin words by prefix, including a single letter", () => {
+    const prefixed = prepareEntries([
+      entry({
+        slug: "hello",
+        title: "Hello world",
+        description: "A short greeting",
+        text: "Say hello to the reader.",
+      }),
+    ]);
+
+    expect(search(prefixed, "h").map((result) => result.entry.slug)).toEqual(["hello"]);
+    expect(search(prefixed, "hel").map((result) => result.entry.slug)).toEqual(["hello"]);
+    expect(search(prefixed, "hello").map((result) => result.entry.slug)).toEqual(["hello"]);
+  });
+
   it("matches tags and headings", () => {
     expect(search(prepared, "设计").map((result) => result.entry.slug)).toContain("glass");
     expect(search(prepared, "匹配策略").map((result) => result.entry.slug)).toContain("annotations");
@@ -121,6 +136,13 @@ describe("highlightSegments", () => {
     const segments = highlightSegments("abcd", "ab bc");
     const hits = segments.filter((segment) => segment.hit).map((segment) => segment.text);
     expect(hits).toEqual(["abc"]);
+  });
+
+  it("highlights a single-letter prefix", () => {
+    expect(highlightSegments("hello", "h")).toEqual([
+      { text: "h", hit: true },
+      { text: "ello", hit: false },
+    ]);
   });
 
   it("returns a single plain segment when the query is empty", () => {
