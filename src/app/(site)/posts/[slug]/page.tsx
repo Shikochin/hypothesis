@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { ArticleGallery } from "@/components/article/article-gallery";
 import { ArticleHeader } from "@/components/article/article-header";
 import { CodeEnhancer } from "@/components/article/code-enhancer";
 import { mdxComponents } from "@/components/article/mdx-components";
@@ -118,13 +119,15 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
             </div>
 
             <div className="article-shell" data-reading-content>
-              {annotationsEnabled ? (
-                <AnnotationLayer articleSlug={post.slug} contentHash={post.contentHash}>
-                  {body}
-                </AnnotationLayer>
-              ) : (
-                body
-              )}
+              <ArticleGallery>
+                {annotationsEnabled ? (
+                  <AnnotationLayer articleSlug={post.slug} contentHash={post.contentHash}>
+                    {body}
+                  </AnnotationLayer>
+                ) : (
+                  body
+                )}
+              </ArticleGallery>
             </div>
 
             <CodeEnhancer />
