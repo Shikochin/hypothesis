@@ -25,9 +25,9 @@
     "d1_databases": [
         {
             "binding": "DB",
-            // Replace with the real identifier: `wrangler d1 create hypothesis-db`
+            // Created with `wrangler d1 create hypothesis-db`.
             "database_name": "hypothesis-db",
-            "database_id": "00000000-0000-0000-0000-000000000000",
+            "database_id": "abf6ca13-3ee9-45a8-b6f6-3b783a2a4583",
             "migrations_dir": "migrations",
         },
     ],

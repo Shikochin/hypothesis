@@ -75,6 +75,17 @@ pnpm exec wrangler secret put ADMIN_GITHUB_LOGINS
 `ADMIN_GITHUB_LOGINS` is a comma separated allowlist: the listed GitHub accounts
 get the `admin` role on login. It is the only way to become an admin.
 
+### GitHub activity (build-time only)
+
+The home page's contribution calendar is rendered at **build time** by
+`scripts/lib/github.ts`, which reads `GITHUB_TOKEN` from the build environment
+(locally `.dev.vars`, in CI the `ACTIVITY_GITHUB_TOKEN` secret mapped to that
+name). Use a personal access token with the `read:user` scope.
+
+It is **not** a Worker secret: nothing reads it at runtime, the rendered page
+carries no credentials, and `wrangler secret put GITHUB_TOKEN` is unnecessary.
+Without it the build logs a warning and simply skips the activity section.
+
 Without OAuth configured the site still works; annotation sign-in returns a
 clear 503 and the UI shows a disabled state.
 
@@ -154,6 +165,7 @@ Configure in the GitHub repository:
 | `CLOUDFLARE_API_TOKEN` | API token with *Workers Scripts:Edit*, *D1:Edit*, *Account Settings:Read* |
 | `CLOUDFLARE_ACCOUNT_ID` | your Cloudflare account id |
 | `OAUTH_GITHUB_CLIENT_ID` / `OAUTH_GITHUB_CLIENT_SECRET` | the OAuth app from step 2 |
+| `ACTIVITY_GITHUB_TOKEN` | PAT with `read:user`, passed to the build as `GITHUB_TOKEN` (optional) |
 | `SESSION_SECRET` | 32+ random bytes |
 
 **Variables**
