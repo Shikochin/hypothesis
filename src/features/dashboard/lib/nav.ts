@@ -1,8 +1,8 @@
 /**
  * Dashboard navigation model and the active-route rules behind it.
  *
- * Shared by the desktop sidebar, the mobile sheet and the top bar breadcrumb, so
- * "which section am I in" has exactly one implementation.
+ * Shared by the dock and the breadcrumb, so "which section am I in" has exactly
+ * one implementation.
  */
 
 import type { ComponentType } from "react";
@@ -22,7 +22,7 @@ export type AdminNavItem = {
   href: string;
   /** Short label used in the nav and the breadcrumb. */
   label: string;
-  /** One line shown under the label in the mobile sheet. */
+  /** One line describing the section, kept for tooltips and copy. */
   description: string;
   icon: AdminNavIcon;
 };
