@@ -69,14 +69,6 @@ export const friends: Friend[] = ${jsonLiteral(friends)};
 `;
 }
 
-function githubFile(activity: ContentBuild["github"]): string {
-  return `${HEADER}
-import type { GitHubActivity } from "@/content/types";
-
-export const githubActivity: GitHubActivity | null = ${jsonLiteral(activity ?? null)};
-`;
-}
-
 export type EmitResult = {
   files: string[];
 };
@@ -131,7 +123,6 @@ export async function emitContent(root: string, build: ContentBuild): Promise<Em
   await write("site.ts", siteFile(build.site));
   await write("portfolio.ts", portfolioFile(build.portfolio));
   await write("friends.ts", friendsFile(build.friends));
-  await write("github.ts", githubFile(build.github));
   await write("search-index.json", `${jsonLiteral(build.searchIndex)}\n`);
 
   // A machine readable summary used by docs, CI and the content check script.

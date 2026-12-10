@@ -36,7 +36,6 @@ jobs:
         run: pnpm content:check && pnpm exec opennextjs-cloudflare build
         env:
           SITE_URL: ${{ vars.SITE_URL || 'https://shikoch.in' }}
-          GITHUB_TOKEN: ${{ secrets.ACTIVITY_GITHUB_TOKEN }}
 
       - name: Upload preview version
         run: pnpm exec wrangler versions upload --preview-alias pr-${{ github.event.pull_request.number }}

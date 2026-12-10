@@ -1,6 +1,12 @@
+"use client";
+
+import { useEffect, useState } from "react";
+
 import { GitHubCalendar } from "@/components/portfolio/github-calendar";
 import { SectionHeading } from "@/components/portfolio/section-heading";
-import { github, site } from "@/content";
+import { site } from "@/content";
+import type { GitHubActivity as Activity } from "@/content/types";
+import { fetchActivity, readCachedActivity, writeCachedActivity } from "@/lib/github-activity";
 
 function summarise(days: Array<{ count: number }>) {
   let longest = 0;
@@ -22,19 +28,51 @@ function summarise(days: Array<{ count: number }>) {
 
 /**
  * Contribution calendar and headline numbers for the GitHub profile in
- * `site.author.socials.github`. Rendered from the build-time snapshot, so the
- * section disappears when no token was available during the build.
+ * `site.author.socials.github`.
+ *
+ * Read at runtime: `/api/github/activity` keeps the token on the Worker and
+ * caches for an hour, the browser keeps the payload in `localStorage` for the
+ * same hour and re-syncs once it expires. Nothing about this section is baked
+ * into the build, so a star or a contribution shows up after the next sync
+ * without a deploy.
  */
 export function GitHubActivity() {
   const profile = site.author.socials.github;
-  if (!github || !profile || github.days.length === 0) return null;
+  const [activity, setActivity] = useState<Activity | null>(null);
 
-  const stats = summarise(github.days);
+  useEffect(() => {
+    if (!profile) return undefined;
+
+    const cached = readCachedActivity();
+    if (cached) setActivity(cached.activity);
+    if (cached && !cached.stale) return undefined;
+
+    const controller = new AbortController();
+    let cancelled = false;
+    fetchActivity(controller.signal)
+      .then((next) => {
+        if (cancelled) return;
+        setActivity(next);
+        writeCachedActivity(next);
+      })
+      .catch(() => {
+        // Keep the stale copy when there is one; otherwise the section hides.
+      });
+
+    return () => {
+      cancelled = true;
+      controller.abort();
+    };
+  }, [profile]);
+
+  if (!profile || !activity || activity.days.length === 0) return null;
+
+  const stats = summarise(activity.days);
   const items = [
     { label: "最长连续", value: `${stats.longest} 天` },
     { label: "活跃天数", value: `${stats.active}` },
     { label: "单日最多", value: `${stats.busiest}` },
-    { label: "总贡献", value: `${github.total}` },
+    { label: "总贡献", value: `${activity.total}` },
   ];
 
   return (
@@ -50,7 +88,12 @@ export function GitHubActivity() {
         ))}
       </dl>
 
-      <GitHubCalendar days={github.days} repos={github.repos} login={github.login} total={github.total} />
+      <GitHubCalendar
+        days={activity.days}
+        repos={activity.repos}
+        login={activity.login}
+        total={activity.total}
+      />
     </section>
   );
 }

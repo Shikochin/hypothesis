@@ -24,7 +24,7 @@ function jsonResponse(payload: unknown, status = 200): Response {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  sessionStorage.clear();
+  localStorage.clear();
 });
 
 describe("parseGitHubRepo", () => {
@@ -105,7 +105,7 @@ describe("repo stats cache", () => {
   const ref = { owner: "rhythmeta", repo: "maimaid" };
 
   beforeEach(() => {
-    sessionStorage.clear();
+    localStorage.clear();
   });
 
   it("returns what was stored and forgets it once the window has passed", () => {
@@ -119,10 +119,10 @@ describe("repo stats cache", () => {
     writeCachedRepoStats(ref, { stars: 13, license: "MIT" });
     expect(readCachedRepoStats({ owner: "rhythmeta", repo: "chunithmd" })).toBeNull();
 
-    sessionStorage.setItem("gh-repo-stats:v1:rhythmeta/maimaid", "{not json");
+    localStorage.setItem("gh-repo-stats:v2:rhythmeta/maimaid", "{not json");
     expect(readCachedRepoStats(ref)).toBeNull();
 
-    sessionStorage.setItem("gh-repo-stats:v1:rhythmeta/maimaid", JSON.stringify({ at: 1, stats: { stars: "13" } }));
+    localStorage.setItem("gh-repo-stats:v2:rhythmeta/maimaid", JSON.stringify({ at: 1, stats: { stars: "13" } }));
     expect(readCachedRepoStats(ref, 1)).toBeNull();
   });
 });

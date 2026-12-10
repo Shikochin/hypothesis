@@ -75,40 +75,22 @@ pnpm exec wrangler secret put ADMIN_GITHUB_LOGINS
 `ADMIN_GITHUB_LOGINS` is a comma separated allowlist: the listed GitHub accounts
 get the `admin` role on login. It is the only way to become an admin.
 
-### GitHub activity (build-time only)
+### GitHub activity (runtime)
 
-The home page's contribution calendar is rendered at **build time** by
-`scripts/lib/github.ts`, which reads `GITHUB_TOKEN` from the build environment
-(locally `.dev.vars`, in CI the `ACTIVITY_GITHUB_TOKEN` secret mapped to that
-name). Use a personal access token with the `read:user` scope.
+The home page's contribution calendar is read by `GET /api/github/activity`:
+the Worker queries GitHub with `GITHUB_TOKEN`, the response is cached for an hour
+(`s-maxage=3600`) and the browser keeps it in `localStorage` for the same hour,
+re-syncing once it expires. Nothing about the calendar is baked into the build,
+so contributions and stars appear after the next sync without a redeploy.
 
-It is **not** a Worker secret: nothing reads it at runtime, the rendered page
-carries no credentials, and `wrangler secret put GITHUB_TOKEN` is unnecessary.
-Without it the build logs a warning and simply skips the activity section.
-
-Without OAuth configured the site still works; annotation sign-in returns a
-clear 503 and the UI shows a disabled state.
-
-## 3. Article comments
-
-Comments are part of the site: they live in D1 (`post_comments`) and use the
-same GitHub OAuth session as annotations, so there is nothing extra to configure.
-Applying the migrations (`pnpm db:migrate` locally, `pnpm db:migrate:remote` in
-production) creates the table. Deploying the Worker is all that is required for
-the section to work.
-
-## 3a. Image storage (comment uploads)
-
-Comment images live in an R2 bucket bound as `MEDIA` in `wrangler.jsonc`.
-Locally Miniflare simulates it, so nothing is needed for `pnpm dev` (restart the
-dev server once after adding the binding). In production:
+Set the token as a **Worker secret** (personal access token with `read:user`):
 
 ```bash
-pnpm exec wrangler r2 bucket create hypothesis-media
+pnpm exec wrangler secret put GITHUB_TOKEN
 ```
 
-If the binding is missing, `POST /api/uploads` answers 503 and the composer's
-image button reports "图片存储未配置"; comments themselves keep working.
+Locally it comes from `.dev.vars`. Without it the endpoint answers 503 and the
+section hides itself.
 
 ## 4. Site URL
 
@@ -165,8 +147,10 @@ Configure in the GitHub repository:
 | `CLOUDFLARE_API_TOKEN` | API token with *Workers Scripts:Edit*, *D1:Edit*, *Account Settings:Read* |
 | `CLOUDFLARE_ACCOUNT_ID` | your Cloudflare account id |
 | `OAUTH_GITHUB_CLIENT_ID` / `OAUTH_GITHUB_CLIENT_SECRET` | the OAuth app from step 2 |
-| `ACTIVITY_GITHUB_TOKEN` | PAT with `read:user`, passed to the build as `GITHUB_TOKEN` (optional) |
 | `SESSION_SECRET` | 32+ random bytes |
+
+The Worker also needs `GITHUB_TOKEN` (a PAT with `read:user`) as a **secret** for
+`/api/github/activity`; it is not used at build time.
 
 **Variables**
 

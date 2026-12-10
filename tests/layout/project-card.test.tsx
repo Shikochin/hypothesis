@@ -43,7 +43,7 @@ describe("ProjectCard", () => {
 
   beforeEach(() => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
-    sessionStorage.clear();
+    localStorage.clear();
     document.body.innerHTML = "";
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -57,7 +57,7 @@ describe("ProjectCard", () => {
       root = null;
     }
     vi.unstubAllGlobals();
-    sessionStorage.clear();
+    localStorage.clear();
     document.body.innerHTML = "";
   });
 

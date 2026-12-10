@@ -8,7 +8,8 @@
  *
  * The trade-off is GitHub's anonymous rate limit (60 requests per hour and IP).
  * A visitor who opens the home page spends one request per project card, so
- * results are cached in `sessionStorage` for the length of that window.
+ * results are cached in `localStorage` for the length of that window and synced
+ * again once the hour is up.
  */
 
 export type GitHubRepoRef = { owner: string; repo: string };
@@ -74,7 +75,7 @@ export async function fetchRepoStats(ref: GitHubRepoRef, signal?: AbortSignal): 
 
 // ------------------------------------------------------------------- cache
 
-const CACHE_PREFIX = "gh-repo-stats:v1:";
+const CACHE_PREFIX = "gh-repo-stats:v2:";
 /** One hour, the length of GitHub's anonymous rate-limit window. */
 export const REPO_STATS_TTL_MS = 60 * 60 * 1000;
 
@@ -82,7 +83,7 @@ type CacheEntry = { at: number; stats: RepoStats };
 
 function storage(): Storage | null {
   try {
-    return typeof sessionStorage === "undefined" ? null : sessionStorage;
+    return typeof localStorage === "undefined" ? null : localStorage;
   } catch {
     // Storage can be disabled (private mode, blocked cookies); it is only a cache.
     return null;

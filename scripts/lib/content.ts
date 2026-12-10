@@ -17,7 +17,6 @@ import type { ZodError } from "zod";
 
 import { inspectImageFile } from "./image-size";
 import type { ImageDimensions } from "./image-size";
-import { fetchGitHubActivity } from "./github";
 import {
   friendsSchema,
   pageFrontmatterSchema,
@@ -29,7 +28,6 @@ import { RESERVED_PAGE_SLUGS } from "@/content/terms";
 import type {
   ContentStats,
   Friend,
-  GitHubActivity,
   Heading,
   PageMeta,
   PortfolioConfig,
@@ -78,7 +76,6 @@ export type ContentBuild = {
   site: SiteConfig;
   portfolio: PortfolioConfig;
   friends: Friend[];
-  github?: GitHubActivity;
   searchIndex: SearchIndex;
   stats: ContentStats;
   warnings: string[];
@@ -538,41 +535,6 @@ export async function loadFriends(root: string): Promise<Friend[]> {
   return parsed.data;
 }
 
-/** GitHub login from a profile URL, e.g. `https://github.com/Shikochin` → `Shikochin`. */
-function githubLogin(url: string | undefined): string | undefined {
-  const segment = url?.replace(/\/+$/, "").split("/").pop();
-  return segment ? segment : undefined;
-}
-
-/**
- * Contribution calendar for the home page. Optional by design: without a GitHub
- * profile, without `GITHUB_TOKEN`, or when the API is unreachable the section is
- * simply left out of the build.
- */
-async function loadGitHubActivity(
-  site: SiteConfig,
-  warnings: string[],
-): Promise<GitHubActivity | undefined> {
-  const login = githubLogin(site.author.socials.github);
-  if (!login) return undefined;
-
-  const token = process.env.GITHUB_TOKEN;
-  if (!token) {
-    warnings.push("GITHUB_TOKEN is not set; the GitHub activity section is skipped.");
-    return undefined;
-  }
-
-  try {
-    return await fetchGitHubActivity(login, token);
-  } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    warnings.push(
-      `GitHub activity is skipped: ${reason}. Check that GITHUB_TOKEN is valid, not expired, and has the read:user scope.`,
-    );
-    return undefined;
-  }
-}
-
 async function buildPosts(
   root: string,
   site: SiteConfig,
@@ -775,7 +737,6 @@ export async function buildContentTree(root: string): Promise<ContentBuild> {
   const site = await loadSiteConfig(root);
   const portfolio = await loadPortfolioConfig(root, warnings);
   const friends = await loadFriends(root);
-  const github = await loadGitHubActivity(site, warnings);
   const allPosts = await buildPosts(root, site, errors);
   const allPages = await buildPages(root, errors);
 
@@ -824,7 +785,6 @@ export async function buildContentTree(root: string): Promise<ContentBuild> {
     site,
     portfolio,
     friends,
-    github,
     searchIndex: buildSearchIndex(
       posts.map((post) => post.meta),
       bodies,

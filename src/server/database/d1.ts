@@ -54,6 +54,8 @@ export type Bindings = {
   SESSION_SECRET?: string;
   /** Comma separated GitHub logins promoted to `admin` on login. */
   ADMIN_GITHUB_LOGINS?: string;
+  /** Read-only token for the GitHub activity endpoint (read:user). */
+  GITHUB_TOKEN?: string;
 };
 
 declare global {
