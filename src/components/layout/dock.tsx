@@ -100,7 +100,8 @@ export function Dock({
   }, [measure]);
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-4 z-50 flex justify-center px-4">
+    // Radix's scroll lock uses this class to compensate fixed elements for the removed scrollbar.
+    <div className="right-scroll-bar-position pointer-events-none fixed right-0 bottom-4 left-0 z-50 flex justify-center px-4">
       <nav
         aria-label={label}
         className="surface-dock pointer-events-auto flex items-center gap-1 rounded-full p-1.5"
