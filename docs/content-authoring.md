@@ -14,6 +14,10 @@ Git.
 | `public/images/` | `/images/…` | Article images, covers, avatars. |
 | `public/files/` | `/files/…` | Downloadable files, videos. |
 
+Both `content/posts/` and `content/pages/` are optional: create the directory
+when you add your first file. A site with no posts still builds, and the public
+pages fall back to their empty states.
+
 ## Frontmatter reference (posts)
 
 ```yaml
@@ -88,7 +92,7 @@ Globally available (no import needed):
 
 ```mdx
 <Callout type="note|tip|warning|danger" title="可选标题">
-  说明文字，可以包含 `代码` 和 [链接](/posts/hello-world)。
+  说明文字，可以包含 `代码` 和 [链接](/posts/your-post)。
 </Callout>
 
 <Figure src="/images/diagram.svg" alt="架构图" caption="图注可选" />
@@ -109,7 +113,7 @@ import { VideoPlayer } from "@/components/article/video-player";
   ]}
 />
 
-<VideoPlayer src="/files/sample.mp4" poster="/images/video-poster.webp" caption="图注" />
+<VideoPlayer src="/files/your-video.mp4" poster="/images/your-poster.webp" caption="图注" />
 ```
 
 You can write your own component anywhere in `src/components/` and import it the

@@ -24,7 +24,6 @@ type Job = {
 const jobs: Job[] = [
   // Social preview images must be raster: most platforms ignore SVG.
   { source: "public/images/og-default.svg", target: "public/images/og-default.png", width: 1200, format: "png" },
-  { source: "public/images/video-poster.svg", target: "public/images/video-poster.webp", width: 960, format: "webp" },
 ];
 
 // Favicons are cut from one photograph so every size stays in sync.

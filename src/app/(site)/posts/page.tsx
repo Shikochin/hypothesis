@@ -21,7 +21,7 @@ export default function PostsPage() {
     return (
         <div className="container-page">
             <PageHeader
-                eyebrow="Archive of writing"
+                eyebrow="writing"
                 title="文章"
                 description={`${posts.length} 篇文章。`}
             />

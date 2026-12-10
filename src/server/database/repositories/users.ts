@@ -135,6 +135,41 @@ export async function upsertGithubUser(
   return row;
 }
 
+/**
+ * Local-only development identity.
+ *
+ * Replaces the seeded `hypothesis-admin` account: when no account with
+ * `username` exists, create an admin for loopback development. An existing
+ * account is returned only when it is already an active admin, so this can
+ * never promote or revive a stored account.
+ */
+export async function ensureDevelopmentAdmin(
+  db: D1Database,
+  options: { username: string; displayName: string; now: string },
+): Promise<UserRow | null> {
+  const existing = await findUserByUsername(db, options.username);
+  if (existing) {
+    return existing.role === "admin" && existing.status === "active" ? existing : null;
+  }
+
+  const row = await db
+    .prepare(
+      `INSERT INTO users (
+         id, provider, provider_user_id, username, display_name, avatar_url,
+         role, status, banned_reason, created_at, updated_at
+       ) VALUES ('dev-admin', 'development', 'dev-admin', ?, ?, NULL, 'admin', 'active', NULL, ?, ?)
+       ON CONFLICT DO UPDATE SET updated_at = excluded.updated_at
+       RETURNING ${USER_RETURNING}`,
+    )
+    .bind(options.username, options.displayName, options.now, options.now)
+    .first<UserRow>();
+
+  // A conflicting row may belong to a stored account; never hand back an
+  // account that is not an active admin.
+  if (row === null || row.role !== "admin" || row.status !== "active") return null;
+  return row;
+}
+
 /** Update role and/or status; `undefined` fields stay untouched. */
 export async function updateUser(
   db: D1Database,

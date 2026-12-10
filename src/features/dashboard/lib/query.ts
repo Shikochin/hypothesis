@@ -115,7 +115,7 @@ export function isUuid(raw: string | null): boolean {
 /**
  * Ids accepted from the dashboard: the D1 primary keys are opaque TEXT, so any
  * short `[A-Za-z0-9_-]` string is valid. This keeps deep links working for ids
- * that are not UUIDs (seeded development data, imported rows) while still
+ * that are not UUIDs (development data, imported rows) while still
  * rejecting anything that could be used to build a hostile URL or query.
  */
 export function isSafeId(raw: string | null): boolean {

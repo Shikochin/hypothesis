@@ -22,8 +22,7 @@
     "cf-typegen": "wrangler types",
     "test": "vitest run",
     "test:watch": "vitest",
-    "smoke": "tsx scripts/smoke-api.ts",
-    "db:seed": "tsx scripts/seed-dev.ts"
+    "smoke": "tsx scripts/smoke-api.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist-mono": "^5.3.1",

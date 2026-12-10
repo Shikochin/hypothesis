@@ -42,8 +42,7 @@ describe("local development authentication", () => {
     expect(isLocalDevelopmentRequest(new Request("http://example.com/admin"), "development")).toBe(false);
   });
 
-  it("issues a real session for the active seeded admin", async () => {
-    const user = await seedUser(test.db, { username: "hypothesis-admin", role: "admin" });
+  it("provisions the development admin on the first loopback sign-in", async () => {
     const response = await GET(
       new Request("http://localhost:3000/api/auth/github?returnTo=/admin"),
     );
@@ -58,9 +57,26 @@ describe("local development authentication", () => {
       test.db,
       new Request("http://localhost:3000/admin", { headers: { Cookie: cookie ?? "" } }),
     );
-    expect(viewer?.id).toBe(user.id);
+    expect(viewer?.username).toBe("hypothesis-admin");
     expect(viewer?.role).toBe("admin");
+
+    const row = test.get(
+      "SELECT provider, role, status FROM users WHERE username = ?",
+      "hypothesis-admin",
+    );
+    expect(row?.provider).toBe("development");
+    expect(row?.role).toBe("admin");
+    expect(row?.status).toBe("active");
     expect(test.all("SELECT token_hash FROM sessions")).toHaveLength(1);
+  });
+
+  it("reuses an existing active admin instead of creating another account", async () => {
+    const user = await seedUser(test.db, { username: "hypothesis-admin", role: "admin" });
+    const response = await GET(new Request("http://localhost:3000/api/auth/github"));
+
+    expect(response.status).toBe(302);
+    expect(test.get("SELECT user_id FROM sessions")?.user_id).toBe(user.id);
+    expect(test.all("SELECT id FROM users")).toHaveLength(1);
   });
 
   it("does not let development login override a stored role or account status", async () => {
@@ -70,6 +86,14 @@ describe("local development authentication", () => {
     expect(response.status).toBe(503);
     expect(test.all("SELECT id FROM sessions")).toHaveLength(0);
     expect(test.get("SELECT role FROM users WHERE username = ?", "hypothesis-admin")?.role).toBe("user");
+  });
+
+  it("refuses a conflicting development row that is not an active admin", async () => {
+    await seedUser(test.db, { id: "dev-admin", username: "someone-else", role: "user" });
+    const response = await GET(new Request("http://localhost:3000/api/auth/github"));
+
+    expect(response.status).toBe(503);
+    expect(test.all("SELECT id FROM sessions")).toHaveLength(0);
   });
 
   it("keeps production on GitHub OAuth even for a loopback URL", async () => {
