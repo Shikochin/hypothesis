@@ -23,7 +23,7 @@ function MdxImage({ src, alt = "", title }: ComponentProps<"img">) {
   return (
     <figure className="article-figure">
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} title={title} loading="lazy" decoding="async" />
+      <img src={src} alt={alt} title={title} loading="lazy" decoding="async" data-annotation-ignore="" />
       {caption ? <figcaption>{caption}</figcaption> : null}
     </figure>
   );

@@ -28,6 +28,7 @@ export function Figure({
         height={height}
         loading="lazy"
         decoding="async"
+        data-annotation-ignore=""
         className="w-full rounded-md border border-line bg-surface-muted"
       />
       {caption ? <figcaption>{caption}</figcaption> : null}
