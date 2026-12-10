@@ -16,6 +16,7 @@
     "content:build": "tsx scripts/build-content.ts",
     "content:watch": "tsx scripts/build-content.ts --watch",
     "content:check": "tsx scripts/content-check.ts",
+    "new": "tsx scripts/new-post.ts",
     "assets:build": "tsx scripts/generate-assets.ts",
     "db:migrate": "wrangler d1 migrations apply DB --local",
     "db:migrate:remote": "wrangler d1 migrations apply DB --remote",

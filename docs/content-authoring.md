@@ -18,6 +18,22 @@ Both `content/posts/` and `content/pages/` are optional: create the directory
 when you add your first file. A site with no posts still builds, and the public
 pages fall back to their empty states.
 
+## Creating a post
+
+```bash
+pnpm new "My post"                 # content/posts/20261210.mdx
+pnpm new "文章标题"                 # content/posts/20261210.mdx
+pnpm new "My post" --slug custom   # explicit file name
+pnpm new "My post" --publish       # draft: false from the start
+```
+
+File names default to today's date as `YYYYMMDD`; a second post on the same day
+gains a `-2` suffix, and `--slug` picks a name explicitly. The scaffold fills in
+the date, a placeholder description and `draft: true`, so an unfinished post
+never reaches the production build. Edit the frontmatter and body, then flip
+`draft` to `false` (or pass `--publish`) when it is ready. Existing files are
+never overwritten: an explicit `--slug` that already exists is rejected.
+
 ## Frontmatter reference (posts)
 
 ```yaml
