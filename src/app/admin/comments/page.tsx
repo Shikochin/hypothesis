@@ -34,6 +34,15 @@ const STATUS_FILTERS = [
 
 type SearchParamsRecord = Record<string, string | string[] | undefined>;
 
+/**
+ * Comments are stored per slug. Article comments use the post slug; page
+ * comments carry a `page:` prefix (`page:friends`), so the link has to point at
+ * the page, not at a post that does not exist.
+ */
+function topicHref(slug: string): string {
+  return slug.startsWith("page:") ? `/${slug.slice("page:".length)}` : `/posts/${slug}`;
+}
+
 function readStatus(params: SearchParamsRecord): string | null {
   const raw = Array.isArray(params.status) ? params.status[0] : params.status;
   if (raw === undefined) return null;
@@ -126,7 +135,7 @@ export default async function AdminCommentsPage({
                 </TableCell>
                 <TableCell className="max-w-[12rem] whitespace-normal text-[0.8rem] text-fg-muted">
                   <Link
-                    href={`/posts/${comment.articleSlug}`}
+                    href={topicHref(comment.articleSlug)}
                     className="underline-offset-2 hover:text-accent hover:underline"
                   >
                     {comment.articleSlug}

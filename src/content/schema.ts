@@ -181,16 +181,31 @@ export const portfolioConfigSchema = z.strictObject({
  * Friend links shown on `/friends`, validated from
  * `content/config/friends.json`.
  */
-export const friendSchema = z.strictObject({
-  name: z.string().trim().min(1).max(60),
-  /** Optional one-liner; the card hides the line when empty. */
-  description: z.string().trim().max(160).default(""),
-  url: z
-    .url()
-    .refine((value) => /^https?:\/\//i.test(value), "must be an http(s) URL"),
-  /** Absolute URL or a path under /public; omitted renders an initial. */
-  avatar: z.string().trim().min(1).max(500).optional(),
-});
+const friendDescription = z.string().trim().max(160);
+
+/**
+ * One friend link.
+ *
+ * `description` and its short alias `desc` are both accepted so the JSON shown
+ * in the application prompt on `/friends` is directly usable; when both are
+ * present `description` wins.
+ */
+export const friendSchema = z
+  .strictObject({
+    name: z.string().trim().min(1).max(60),
+    /** Optional one-liner; the card hides the line when empty. */
+    description: friendDescription.optional(),
+    desc: friendDescription.optional(),
+    url: z
+      .url()
+      .refine((value) => /^https?:\/\//i.test(value), "must be an http(s) URL"),
+    /** Absolute URL or a path under /public; omitted renders an initial. */
+    avatar: z.string().trim().min(1).max(500).optional(),
+  })
+  .transform(({ desc, description, ...rest }) => ({
+    ...rest,
+    description: description ?? desc ?? "",
+  }));
 
 export const friendsSchema = z
   .array(friendSchema)

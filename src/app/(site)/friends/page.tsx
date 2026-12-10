@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
 
+import { CodeBlock } from '@/components/article/code-block'
+import { CodeEnhancer } from '@/components/article/code-enhancer'
 import { PageHeader } from '@/components/layout/page-header'
-import { getFriends } from '@/content'
+import { ArticleComments } from '@/features/comments/article-comments'
+import { getFriends, getSite } from '@/content'
 import type { Friend } from '@/content/types'
 import { buildMetadata } from '@/lib/seo'
 
@@ -57,8 +60,50 @@ function FriendCard({ friend }: { friend: Friend }) {
     )
 }
 
+const FRIEND_TEMPLATE = `{
+  "name": "Your Name",
+  "url": "https://your-site.com",
+  "avatar": "https://your-site.com/avatar.png",
+  "desc": "A short description of your site."
+}`
+
+function FriendApplication({ email }: { email?: string }) {
+    return (
+        <section aria-labelledby="friend-apply" className="mt-12">
+            <h2
+                id="friend-apply"
+                className="text-[0.95rem] font-semibold text-fg"
+            >
+                申请友链
+            </h2>
+            <p className="mt-2 text-[0.82rem] leading-relaxed text-fg-muted">
+                把你的站点信息按下面的格式发到{' '}
+                {email ? (
+                    <a
+                        href={`mailto:${email}`}
+                        className="text-accent underline underline-offset-2"
+                    >
+                        {email}
+                    </a>
+                ) : (
+                    '站点邮箱'
+                )}
+                ，或者直接在下方评论区留言。
+            </p>
+            <div className="mt-3">
+                <CodeBlock code={FRIEND_TEMPLATE} language="json" />
+            </div>
+            <p className="mt-2 text-[0.72rem] leading-relaxed text-fg-subtle">
+                name 与 url 必填；desc（也接受 description）和 avatar
+                可选，头像留空时显示首字母。
+            </p>
+        </section>
+    )
+}
+
 export default function FriendsPage() {
     const friends = getFriends()
+    const site = getSite()
 
     return (
         <div className="container-page max-w-3xl">
@@ -84,6 +129,15 @@ export default function FriendsPage() {
                     ))}
                 </div>
             )}
+
+            <FriendApplication email={site.author.socials.email} />
+
+            {site.features.comments ? (
+                <ArticleComments articleSlug="page:friends" />
+            ) : null}
+
+            {/* One delegated listener powers the copy button of the block above. */}
+            <CodeEnhancer />
         </div>
     )
 }

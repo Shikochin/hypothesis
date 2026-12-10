@@ -53,8 +53,14 @@ the dock entry is defined in `content/config/site.yaml`.
 
 `name` and `url` are required, `url` must be `http(s)`, `description` is optional
 (≤160 chars) and `avatar` is optional (absolute URL or a path under `/public`).
-Without an avatar the card shows the first character of the name. Duplicate URLs
-fail the build.
+`desc` is accepted as a short alias for `description`, so the JSON template shown
+in the page's application prompt validates as-is (when both are present
+`description` wins). Without an avatar the card shows the first character of the
+name. Duplicate URLs fail the build.
+
+`/friends` explains the application flow and hosts the same comment section as an
+article, stored under the `page:friends` slug — applications can also arrive as
+comments there.
 
 ## Frontmatter reference (posts)
 
