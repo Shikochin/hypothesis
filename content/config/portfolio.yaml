@@ -20,7 +20,7 @@ stack:
   - Git
 
 projects:
-  - title: "Hypothesis"
+  - title: "hypothesis"
     description: "Hypothesis makes people imagine, People makes Hypothesis real."
     tags:
       - Next.js
@@ -51,3 +51,11 @@ projects:
       - Python
       - Shell
     repo: "https://github.com/Shikochin/Droidspaces-LKM"
+  - title: "losted"
+    description: "Store some of my favorite words."
+    tags:
+      - Vue
+      - TypeScript
+      - CSS
+      - HTML
+    repo: "https://github.com/Shikochin/losted"
