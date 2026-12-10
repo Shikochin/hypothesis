@@ -166,7 +166,7 @@ export default async function AdminAnnotationDetailPage({
   if (!loaded.ok) {
     return (
       <div className="flex flex-col gap-5">
-        <PageHeading title="批注详情" description="加载这条批注及其评论线程。" />
+        <PageHeading title="批注详情" />
         <ErrorCard title="无法读取批注" message={loaded.message} />
       </div>
     );
@@ -184,7 +184,6 @@ export default async function AdminAnnotationDetailPage({
     <div className="flex flex-col gap-5">
       <PageHeading
         title="批注详情"
-        description="完整上下文、评论线程与审核动作。文章内容本身在 Git 中维护，这里不会修改。"
         actions={
           <>
             {article !== undefined ? (
@@ -342,19 +341,11 @@ export default async function AdminAnnotationDetailPage({
       </section>
 
       <section aria-labelledby="thread-heading" className="flex flex-col gap-3">
-        <div className="flex items-baseline justify-between gap-3">
-          <h2 id="thread-heading" className="text-[0.95rem] font-semibold text-fg">
-            评论线程
-          </h2>
-          <p className="text-[0.75rem] text-fg-subtle">
-            隐藏与已删除的评论对管理员可见，对访客不可见
-          </p>
-        </div>
+        <h2 id="thread-heading" className="text-[0.95rem] font-semibold text-fg">
+          评论线程
+        </h2>
         {comments.length === 0 ? (
-          <EmptyState
-            title="这条批注没有评论"
-            description="批注创建时会自动带一条开场评论；如果这里为空，说明评论已被清理。"
-          />
+          <EmptyState title="这条批注没有评论" />
         ) : (
           <ul className="flex flex-col gap-2">
             {comments.map((comment) => (

@@ -44,10 +44,7 @@ export default async function AdminActivityPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeading
-        title="动态"
-        description="按时间倒序的审计日志：社区互动与每一位管理员的审核动作都记录在这里，日志只追加、不修改。"
-      />
+      <PageHeading title="动态" />
 
       {!result.ok ? (
         <ErrorCard title="无法读取审计日志" message={result.message} />
@@ -55,7 +52,6 @@ export default async function AdminActivityPage({
         <EmptyState
           icon={ActivityIcon}
           title="还没有记录"
-          description="新建批注、举报以及隐藏、删除、封禁等管理动作会写入 activity_log，并出现在这里。"
         />
       ) : (
         <>

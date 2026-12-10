@@ -118,10 +118,7 @@ export default async function AdminOverviewPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      <PageHeading
-        title="概览"
-        description="社区批注、举报与账号的实时状态。所有数字直接读取 D1 与内容索引，不做缓存。"
-      />
+      <PageHeading title="概览" />
 
       {overview.ok ? (
         <StatGrid>
@@ -217,7 +214,6 @@ export default async function AdminOverviewPage() {
             {overview.data.recentAnnotations.length === 0 ? (
               <EmptyState
                 title="还没有批注"
-                description="读者在文章中选择文字留下批注后，会出现在这里。"
                 icon={MessageSquareTextIcon}
               />
             ) : (
@@ -265,7 +261,6 @@ export default async function AdminOverviewPage() {
             {overview.data.recentReports.length === 0 ? (
               <EmptyState
                 title="举报队列为空"
-                description="社区还没有待处理的举报。新的举报会按时间倒序出现在这里。"
                 icon={FlagIcon}
               />
             ) : (
@@ -318,7 +313,6 @@ export default async function AdminOverviewPage() {
           {overview.data.recentActivity.length === 0 ? (
             <EmptyState
               title="还没有记录"
-              description="社区互动与管理操作会写入 activity_log，按时间倒序显示。"
               icon={ActivityIcon}
             />
           ) : (
@@ -365,9 +359,8 @@ export default async function AdminOverviewPage() {
             内容索引
           </h2>
           <p className="text-[0.85rem] leading-relaxed text-fg-muted">
-            这部分来自构建期的内容索引，不依赖 D1：已发布 {formatNumber(content.published)} 篇 · 草稿{" "}
-            {formatNumber(content.drafts)} 篇 · 标签 {formatNumber(content.tags)} 个 · 页面{" "}
-            {formatNumber(content.pages)} 个。
+            已发布 {formatNumber(content.published)} 篇 · 草稿 {formatNumber(content.drafts)} 篇 · 标签{" "}
+            {formatNumber(content.tags)} 个 · 页面 {formatNumber(content.pages)} 个
           </p>
         </section>
       ) : null}

@@ -55,11 +55,17 @@ export function ActionButton({
           {pending ? pendingLabel : label}
         </Button>
       </form>
+      {/*
+        The live region stays mounted so a result is announced, but it must not
+        take layout space while it is empty: a blank line under the button would
+        make it taller than its neighbours and push it out of alignment.
+      */}
       <span
         aria-live="polite"
         className={cn(
           "text-[0.72rem] leading-tight",
           state.status === "error" ? "text-danger" : "text-fg-muted",
+          state.message === null && "sr-only",
         )}
       >
         {state.message ?? ""}

@@ -1,6 +1,8 @@
 /**
- * Page heading for every dashboard route: title, one-line explanation, actions.
- * The top bar only carries the breadcrumb, so the title appears exactly once.
+ * Page heading for every dashboard route: title and actions only.
+ *
+ * The dashboard shows no explanatory paragraph under the title: what a page is
+ * for is clear from its content, and the space goes to the data instead.
  */
 
 import type { ReactNode } from "react";
@@ -9,12 +11,10 @@ import { cn } from "@/lib/utils";
 
 export function PageHeading({
   title,
-  description,
   actions,
   className,
 }: {
   title: string;
-  description?: ReactNode;
   actions?: ReactNode;
   className?: string;
 }) {
@@ -25,14 +25,9 @@ export function PageHeading({
         className,
       )}
     >
-      <div className="flex min-w-0 flex-col gap-1.5">
-        <h1 className="text-[1.6rem] font-semibold leading-tight tracking-tight text-fg">
-          {title}
-        </h1>
-        {description !== undefined ? (
-          <p className="max-w-2xl text-[0.85rem] leading-relaxed text-fg-muted">{description}</p>
-        ) : null}
-      </div>
+      <h1 className="min-w-0 text-[1.6rem] font-semibold leading-tight tracking-tight text-fg">
+        {title}
+      </h1>
       {actions !== undefined ? (
         <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
       ) : null}

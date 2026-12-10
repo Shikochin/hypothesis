@@ -1,8 +1,9 @@
 /**
  * Empty and error states.
  *
- * Both explain what would appear here and, where it helps, what to do next: an
- * empty moderation queue and a broken D1 binding must never look the same.
+ * An empty list states what is missing; a broken read shows the failure. Neither
+ * carries an explanatory paragraph: the dashboard keeps its copy to titles and
+ * the one action that gets out of the state.
  */
 
 import Link from "next/link";
@@ -15,13 +16,11 @@ import type { AdminNavIcon } from "@/features/dashboard/lib/nav";
 
 export function EmptyState({
   title,
-  description,
   icon: Icon,
   action,
   className,
 }: {
   title: string;
-  description: ReactNode;
   icon?: AdminNavIcon;
   action?: { label: string; href: string };
   className?: string;
@@ -39,7 +38,6 @@ export function EmptyState({
         </span>
       ) : null}
       <p className="text-[0.95rem] font-medium text-fg">{title}</p>
-      <p className="max-w-md text-[0.85rem] leading-relaxed text-fg-muted">{description}</p>
       {action ? (
         <Button variant="secondary" size="sm" asChild className="mt-1">
           <Link href={action.href}>{action.label}</Link>

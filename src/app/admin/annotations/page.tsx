@@ -95,10 +95,7 @@ export default async function AdminAnnotationsPage({
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeading
-        title="批注"
-        description="站点上的全部批注与评论线程。隐藏会立刻从文章中移除；删除是软删除，可审计但不会恢复。"
-      />
+      <PageHeading title="批注" />
 
       <FilterBar basePath="/admin/annotations" fields={filtersConfig} />
 
@@ -117,13 +114,6 @@ export default async function AdminAnnotationsPage({
               : filters.slug === null && filters.status === null && filters.query === null
                 ? "还没有批注"
                 : "没有符合条件的批注"
-          }
-          description={
-            filters.page > 1
-              ? "该页可能已被清理，或筛选条件刚刚变化。"
-              : filters.slug === null && filters.status === null && filters.query === null
-                ? "读者在文章中选择文字并留言后，批注会出现在这里，可按文章、状态或作者检索。"
-                : "试着放宽筛选条件，或清空搜索词后重试。"
           }
           action={
             filters.page > 1
