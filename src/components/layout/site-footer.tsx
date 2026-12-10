@@ -20,7 +20,8 @@ export function SiteFooter() {
             </div>
           </section>
 
-          <div className="hairline" />
+          {/* `--border` equals `--surface-muted` in dark mode, so use the stronger token. */}
+          <div className="h-px bg-line-strong" />
 
           <p className="mt-6 text-[0.72rem] text-fg-subtle">
             © {range} {site.author.name}
