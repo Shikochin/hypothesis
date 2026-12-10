@@ -12,7 +12,7 @@ concurrency:
 env:
   # Public, non-secret URLs used when prerendering. Override in repository
   # variables if the site is served from a different origin.
-  SITE_URL: ${{ vars.SITE_URL || 'https://hypothesis.example.com' }}
+  SITE_URL: ${{ vars.SITE_URL || 'https://shikoch.in' }}
 
 jobs:
   verify:

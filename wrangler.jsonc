@@ -35,8 +35,7 @@
         "enabled": true,
     },
     "vars": {
-        // REPLACE with the production origin, e.g. "https://blog.example.com".
-        // Used for canonical URLs, RSS links, sitemap entries and OAuth redirects.
-        "SITE_URL": "https://hypothesis.example.com",
+        // Canonical origin: RSS, sitemap, canonical tags and OAuth redirects.
+        "SITE_URL": "https://shikoch.in",
     },
 }

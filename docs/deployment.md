@@ -15,7 +15,7 @@ placeholders in the repository and must be filled in.
 ## 1. Create the D1 database
 
 ```bash
-pnpm exec wrangler d1 create hypothesis-blog-db
+pnpm exec wrangler d1 create hypothesis-db
 ```
 
 Copy the returned `database_id` into `wrangler.jsonc`:
@@ -24,7 +24,7 @@ Copy the returned `database_id` into `wrangler.jsonc`:
 "d1_databases": [
   {
     "binding": "DB",
-    "database_name": "hypothesis-blog-db",
+    "database_name": "hypothesis-db",
     "database_id": "REPLACE_WITH_THE_REAL_UUID",
     "migrations_dir": "migrations"
   }
@@ -49,8 +49,8 @@ database name.
 | Field | Value |
 | --- | --- |
 | Application name | Hypothesis |
-| Homepage URL | `https://your-domain.example` |
-| Authorization callback URL | `https://your-domain.example/api/auth/github/callback` |
+| Homepage URL | `https://shikoch.in` |
+| Authorization callback URL | `https://shikoch.in/api/auth/github/callback` |
 
 For local development create a **second** OAuth app with the callback
 `http://localhost:3000/api/auth/github/callback`, or add both URLs to one app.
@@ -106,7 +106,7 @@ sitemap entries and OAuth `returnTo` redirection all use it.
 
 ```jsonc
 // wrangler.jsonc → vars
-"SITE_URL": "https://your-domain.example"
+"SITE_URL": "https://shikoch.in"
 ```
 
 `site.yaml`'s `url` is the fallback when the variable is absent.
@@ -121,7 +121,7 @@ This runs `opennextjs-cloudflare build` (which runs `pnpm build` → content
 compilation + `next build`) and then `wrangler deploy`.
 
 First deployment output gives you the Worker URL
-(`https://hypothesis-blog.<subdomain>.workers.dev`). Add the custom domain in the
+(`https://hypothesis.<subdomain>.workers.dev`). Add the custom domain in the
 Cloudflare dashboard (Workers → your Worker → Settings → Domains & Routes), or
 with `wrangler deploy --routes`.
 
