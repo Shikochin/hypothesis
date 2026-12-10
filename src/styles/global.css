@@ -598,3 +598,22 @@
     background: var(--border);
   }
 }
+
+/*
+ * Theme switch ripple: `theme-toggle.tsx` animates
+ * `::view-transition-new(root)` with a circle expanding from the button.
+ * Disable the default cross-fade so the clip-path animation is the only motion.
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 2;
+}

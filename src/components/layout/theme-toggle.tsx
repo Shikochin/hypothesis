@@ -2,6 +2,7 @@
 
 import { MonitorIcon, MoonIcon, SunIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 
 import { cn } from "@/lib/utils";
 
@@ -20,6 +21,10 @@ function applyTheme(theme: Theme) {
     (theme === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
   document.documentElement.classList.toggle("dark", isDark);
   document.documentElement.style.colorScheme = isDark ? "dark" : "light";
+}
+
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
@@ -46,12 +51,64 @@ export function ThemeToggle({ className }: { className?: string }) {
   const current = OPTIONS.find((option) => option.value === theme) ?? OPTIONS[2]!;
   const Icon = current.Icon;
 
-  function cycle() {
+  function cycle(event: React.MouseEvent<HTMLButtonElement>) {
     const index = OPTIONS.findIndex((option) => option.value === theme);
     const next = OPTIONS[(index + 1) % OPTIONS.length]!.value;
-    setTheme(next);
-    localStorage.setItem(STORAGE_KEY, next);
-    applyTheme(next);
+
+    const commit = () => {
+      setTheme(next);
+      localStorage.setItem(STORAGE_KEY, next);
+      applyTheme(next);
+    };
+
+    const wasDark = document.documentElement.classList.contains("dark");
+    const willBeDark =
+      next === "dark" ||
+      (next === "system" && window.matchMedia("(prefers-color-scheme: dark)").matches);
+
+    // The theme only visibly changes when the resolved scheme flips. Skip the
+    // ripple for light↔system switches that resolve to the same colours, and
+    // when the browser lacks View Transitions or the user prefers less motion.
+    if (
+      wasDark === willBeDark ||
+      prefersReducedMotion() ||
+      typeof document.startViewTransition !== "function"
+    ) {
+      commit();
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    const transition = document.startViewTransition(() => {
+      flushSync(commit);
+    });
+
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${radius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 520,
+            easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          },
+        );
+      })
+      .catch(() => {
+        // A rapid second click skips the first transition; the theme is applied.
+      });
   }
 
   return (
