@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import type { PostMeta } from "@/content/types";
 import { termHref } from "@/content/terms";
 import { formatDate } from "@/lib/format";
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 export function ArticleHeader({ post }: { post: PostMeta }) {
   const updated =

@@ -1,6 +1,6 @@
 import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import { notFound } from "next/navigation";
 
 import { ArticleGallery } from "@/components/article/article-gallery";

@@ -3,7 +3,6 @@
 import { Loader2Icon, XIcon } from "lucide-react";
 import { useCallback, useId, useRef, useState } from "react";
 import type { ReactElement } from "react";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,14 +11,6 @@ import { cn } from "@/lib/utils";
 import type { Box } from "../lib/range-utils";
 import { ANNOTATION_LIMITS } from "../types";
 import { FloatingPanel, FloatingPanelBody, FloatingPanelFooter } from "./FloatingPanel";
-
-const contentSchema = z.object({
-  content: z
-    .string()
-    .trim()
-    .min(ANNOTATION_LIMITS.contentMin, "写点什么再发布吧。")
-    .max(ANNOTATION_LIMITS.contentMax, `最多 ${ANNOTATION_LIMITS.contentMax} 个字符。`),
-});
 
 export type AnnotationComposerProps = {
   /** Selection box in viewport coordinates; the panel is anchored to it. */
@@ -60,14 +51,19 @@ export function AnnotationComposer({
 
   const submit = useCallback(() => {
     if (pending) return;
-    const parsed = contentSchema.safeParse({ content });
-    if (!parsed.success) {
-      setLocalError(parsed.error.issues[0]?.message ?? "写点什么再发布吧。");
+    const trimmed = content.trim();
+    if (trimmed.length < ANNOTATION_LIMITS.contentMin) {
+      setLocalError("写点什么再发布吧。");
+      textareaRef.current?.focus();
+      return;
+    }
+    if (trimmed.length > ANNOTATION_LIMITS.contentMax) {
+      setLocalError(`最多 ${ANNOTATION_LIMITS.contentMax} 个字符。`);
       textareaRef.current?.focus();
       return;
     }
     setLocalError(null);
-    onSubmit(parsed.data.content);
+    onSubmit(trimmed);
   }, [content, onSubmit, pending]);
 
   const message = localError ?? error;

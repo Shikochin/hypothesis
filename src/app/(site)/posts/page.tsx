@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import Link from 'next/link'
+import Link from '@/components/layout/link'
 
 import { PostList } from '@/components/article/post-list'
 import { PageHeader } from '@/components/layout/page-header'

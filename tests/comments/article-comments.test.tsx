@@ -5,6 +5,7 @@ import type { Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ArticleComments } from "@/features/comments/article-comments";
+import { invalidateSession } from "@/features/annotations/hooks/useSession";
 
 /**
  * The article comment island owns its own fetch: the page stays static, and the
@@ -146,6 +147,7 @@ describe("ArticleComments", () => {
 
   beforeEach(() => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
+    invalidateSession();
     document.body.innerHTML = "";
     container = document.createElement("div");
     document.body.appendChild(container);
@@ -168,6 +170,28 @@ describe("ArticleComments", () => {
       root.render(<ArticleComments articleSlug={articleSlug} />);
     });
   }
+
+  it("waits near the viewport before requesting comments", async () => {
+    let approach = () => {};
+    class Observer {
+      constructor(notify: IntersectionObserverCallback) {
+        approach = () => notify([{ isIntersecting: true } as IntersectionObserverEntry], this as unknown as IntersectionObserver);
+      }
+      observe() {}
+      disconnect() {}
+    }
+    vi.stubGlobal("IntersectionObserver", Observer);
+    stubFetch(ANONYMOUS, []);
+
+    await mount();
+    expect(container.querySelector("section#comments")).not.toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+
+    await act(async () => approach());
+    await vi.waitFor(() => {
+      expect(fetch).toHaveBeenCalledWith("/api/posts/hello/comments", expect.anything());
+    });
+  });
 
   it("renders the thread with its replies", async () => {
     stubFetch(ANONYMOUS, COMMENTS);

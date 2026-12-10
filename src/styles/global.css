@@ -554,6 +554,34 @@
     animation: rise-in 0.6s var(--ease-out) both;
   }
 
+  @keyframes rotating-text-in {
+    from {
+      opacity: 0;
+      transform: translateY(100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes rotating-text-out {
+    to {
+      opacity: 0;
+      transform: translateY(-120%);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .rotating-text[data-phase="in"] .rotating-text-letter {
+      animation: rotating-text-in 330ms var(--ease-out) var(--rotate-letter-delay) both;
+    }
+
+    .rotating-text[data-phase="out"] .rotating-text-letter {
+      animation: rotating-text-out 240ms ease-in var(--rotate-letter-delay) both;
+    }
+  }
+
   @keyframes marquee {
     from {
       transform: translate3d(0, 0, 0);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { PostList } from "@/components/article/post-list";
-import { GitHubActivity } from "@/components/portfolio/github-activity";
+import { GitHubActivitySection } from "@/components/portfolio/github-activity-section";
 import { PortfolioHero } from "@/components/portfolio/hero";
 import { ProjectCard } from "@/components/portfolio/project-card";
 import { SectionHeading } from "@/components/portfolio/section-heading";
@@ -39,7 +39,7 @@ export default function HomePage() {
         </section>
       ) : null}
 
-      <GitHubActivity />
+      <GitHubActivitySection />
 
       {posts.length > 0 ? (
         <section className="mt-16">

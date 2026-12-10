@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { MouseEvent as ReactMouseEvent, ReactElement, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
+import { useDeferredComponent } from "@/lib/use-deferred-component";
 import { cn } from "@/lib/utils";
 
 import { buildLoginUrl } from "../api/client";
@@ -37,10 +38,11 @@ import { useArticleHighlights } from "../hooks/useArticleHighlights";
 import { refreshSession, SessionContext, useSessionContextValue } from "../hooks/useSession";
 import { useTextSelection } from "../hooks/useTextSelection";
 import type { TextSelection } from "../hooks/useTextSelection";
-import { AnnotationComposer } from "./AnnotationComposer";
-import { AnnotationPopover } from "./AnnotationPopover";
-import { AnnotationSidebar } from "./AnnotationSidebar";
 import { AnnotationToolbar } from "./AnnotationToolbar";
+
+const loadSidebar = () => import("./AnnotationSidebar").then((module) => module.AnnotationSidebar);
+const loadComposer = () => import("./AnnotationComposer").then((module) => module.AnnotationComposer);
+const loadPopover = () => import("./AnnotationPopover").then((module) => module.AnnotationPopover);
 
 export type AnnotationLayerProps = {
   articleSlug: string;
@@ -120,6 +122,12 @@ export function AnnotationLayer({
   const [statusMessage, setStatusMessage] = useState("");
   const [loginHref, setLoginHref] = useState(buildLoginUrl("/"));
   const hoverFrame = useRef<(() => void) | null>(null);
+  const { Component: AnnotationSidebar, failed: sidebarFailed, retry: retrySidebar } =
+    useDeferredComponent(loadSidebar, sidebarOpen);
+  const { Component: AnnotationComposer, failed: composerFailed, retry: retryComposer } =
+    useDeferredComponent(loadComposer, composer !== null);
+  const { Component: AnnotationPopover, failed: popoverFailed, retry: retryPopover } =
+    useDeferredComponent(loadPopover, popoverAnchor !== null);
 
   const canAnnotate = session.status === "ready" && session.isAuthenticated && !session.isBanned;
   const banned = session.isAuthenticated && session.isBanned;
@@ -263,11 +271,12 @@ export function AnnotationLayer({
       );
       return;
     }
+    if (composerFailed) retryComposer();
     setComposerError(null);
     setComposer({ selection });
     setActiveId(null);
     setPopoverAnchor(null);
-  }, [banned, canAnnotate, selection]);
+  }, [banned, canAnnotate, composerFailed, retryComposer, selection]);
 
   const submitAnnotation = useCallback(
     async (content: string) => {
@@ -341,6 +350,7 @@ export function AnnotationLayer({
   // --------------------------------------------------------------- actions
   const selectAnnotation = useCallback(
     (annotationId: string) => {
+      if (popoverFailed) retryPopover();
       setActiveId(annotationId);
       threads.ensure(annotationId);
       const item = resolvedById.get(annotationId);
@@ -365,7 +375,7 @@ export function AnnotationLayer({
         });
       }
     },
-    [annotationsApi.annotations, measureAnnotation, resolvedById, threads],
+    [annotationsApi.annotations, measureAnnotation, popoverFailed, resolvedById, retryPopover, threads],
   );
 
   const deleteAnnotation = useCallback(
@@ -430,10 +440,11 @@ export function AnnotationLayer({
       if (offset === null) return;
       const hit = pickAnnotationAt(resolution.resolved, offset);
       if (!hit) return;
+      if (popoverFailed) retryPopover();
       setActiveId(hit.annotation.id);
       threads.ensure(hit.annotation.id);
     },
-    [resolution.resolved, selection, threads],
+    [popoverFailed, resolution.resolved, retryPopover, selection, threads],
   );
 
   const handleScopeMouseMove = useCallback(
@@ -511,7 +522,7 @@ export function AnnotationLayer({
         ) : null}
 
         <AnnotationToolbar
-          selection={composer ? null : selection}
+          selection={composer && !composerFailed ? null : selection}
           annotationCount={annotationsApi.annotations.length}
           canAnnotate={canAnnotate}
           banned={banned}
@@ -519,7 +530,7 @@ export function AnnotationLayer({
           onCompose={openComposer}
         />
 
-        <AnnotationSidebar
+        {AnnotationSidebar ? <AnnotationSidebar
           annotations={sidebarAnnotations}
           orphanedIds={orphanedIds}
           activeId={activeId}
@@ -533,7 +544,7 @@ export function AnnotationLayer({
           onReported={() => setStatusMessage("举报已提交，感谢反馈")}
           open={sidebarOpen}
           onOpenChange={setSidebarOpen}
-        />
+        /> : null}
 
         <Button
           type="button"
@@ -547,10 +558,14 @@ export function AnnotationLayer({
             // soon as the list is open: the panel closes itself through its own
             // button, the sheet through its overlay.
             "fixed bottom-20 right-4 z-30 gap-1.5 sm:bottom-5",
-            sidebarOpen && "hidden",
+            sidebarOpen && AnnotationSidebar && "hidden",
           )}
-          aria-label={`打开批注列表，共 ${annotationsApi.annotations.length} 条`}
-          onClick={() => setSidebarOpen(true)}
+          aria-label={sidebarFailed ? "批注列表加载失败，点击重试" : `打开批注列表，共 ${annotationsApi.annotations.length} 条`}
+          aria-busy={(sidebarOpen && !AnnotationSidebar && !sidebarFailed) || undefined}
+          onClick={() => {
+            if (sidebarFailed) retrySidebar();
+            setSidebarOpen(true);
+          }}
         >
           <MessageSquareIcon aria-hidden />
           <span className="tabular-nums" aria-hidden>
@@ -559,7 +574,7 @@ export function AnnotationLayer({
           <span className="sr-only">批注</span>
         </Button>
 
-        {composer ? (
+        {composer && AnnotationComposer ? (
           <AnnotationComposer
             anchor={composer.selection.rect}
             selectedText={composer.selection.text.trim()}
@@ -570,7 +585,7 @@ export function AnnotationLayer({
           />
         ) : null}
 
-        {activeAnnotation && popoverAnchor ? (
+        {activeAnnotation && popoverAnchor && AnnotationPopover ? (
           <AnnotationPopover
             key={activeAnnotation.id}
             annotation={activeAnnotation}
@@ -593,7 +608,11 @@ export function AnnotationLayer({
         ) : null}
 
         <p aria-live="polite" role="status" className="sr-only">
-          {statusMessage}
+          {composer && composerFailed
+            ? "批注编辑器加载失败，请再次点击添加批注。"
+            : popoverAnchor && popoverFailed
+              ? "批注详情加载失败，请再次打开。"
+              : statusMessage}
         </p>
       </div>
     </SessionContext.Provider>

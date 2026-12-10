@@ -2,7 +2,7 @@
 import { act } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ArticleGallery } from "@/components/article/article-gallery";
 
@@ -59,6 +59,12 @@ describe("ArticleGallery", () => {
     });
   }
 
+  async function openFirstImage(): Promise<void> {
+    expect(dialog()).toBeNull();
+    await click(articleImage(0));
+    await vi.waitFor(() => expect(dialog()).not.toBeNull());
+  }
+
   beforeEach(() => {
     Object.assign(globalThis, { IS_REACT_ACT_ENVIRONMENT: true });
     document.body.innerHTML = "";
@@ -78,7 +84,7 @@ describe("ArticleGallery", () => {
 
   it("opens the clicked image and pages through the rest", async () => {
     await mount();
-    await click(articleImage(0));
+    await openFirstImage();
 
     const content = dialog();
     expect(content).not.toBeNull();
@@ -97,7 +103,7 @@ describe("ArticleGallery", () => {
 
   it("steps with the arrow keys and wraps around", async () => {
     await mount();
-    await click(articleImage(0));
+    await openFirstImage();
     const content = dialog();
     expect(content).not.toBeNull();
 
@@ -118,7 +124,7 @@ describe("ArticleGallery", () => {
 
   it("closes from the close button", async () => {
     await mount();
-    await click(articleImage(0));
+    await openFirstImage();
 
     const close = dialog()?.querySelector<HTMLButtonElement>('button[aria-label="关闭图片预览"]');
     expect(close).not.toBeNull();

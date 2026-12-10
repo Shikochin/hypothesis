@@ -3,7 +3,6 @@
 import { ImagePlusIcon, Loader2Icon, SendIcon } from "lucide-react";
 import { useCallback, useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactElement } from "react";
-import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -12,14 +11,6 @@ import { cn } from "@/lib/utils";
 import type { ReplyResult } from "../hooks/useAnnotationThreads";
 import { uploadImage } from "@/features/media/api";
 import { ANNOTATION_LIMITS } from "../types";
-
-const contentSchema = z.object({
-  content: z
-    .string()
-    .trim()
-    .min(ANNOTATION_LIMITS.contentMin, "请输入内容后再提交。")
-    .max(ANNOTATION_LIMITS.contentMax, `最多 ${ANNOTATION_LIMITS.contentMax} 个字符。`),
-});
 
 export type CommentComposerProps = {
   onSubmit: (content: string) => Promise<ReplyResult>;
@@ -32,7 +23,7 @@ export type CommentComposerProps = {
 };
 
 /**
- * Reply box with a live length counter and client-side zod validation.
+ * Reply box with a live length counter and client-side validation.
  * The text is kept on failure so a rate limit never costs the reader their words.
  */
 export function CommentComposer({
@@ -56,16 +47,21 @@ export function CommentComposer({
 
   const submit = useCallback(async () => {
     if (pending) return;
-    const parsed = contentSchema.safeParse({ content });
-    if (!parsed.success) {
-      setError(parsed.error.issues[0]?.message ?? "请输入内容后再提交。");
+    const trimmed = content.trim();
+    if (trimmed.length < ANNOTATION_LIMITS.contentMin) {
+      setError("请输入内容后再提交。");
+      textareaRef.current?.focus();
+      return;
+    }
+    if (trimmed.length > ANNOTATION_LIMITS.contentMax) {
+      setError(`最多 ${ANNOTATION_LIMITS.contentMax} 个字符。`);
       textareaRef.current?.focus();
       return;
     }
 
     setPending(true);
     setError(null);
-    const result = await onSubmit(parsed.data.content);
+    const result = await onSubmit(trimmed);
     setPending(false);
     if (!result.ok) {
       setError(result.message);

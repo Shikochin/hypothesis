@@ -76,6 +76,7 @@ describe("ProjectCard", () => {
 
     await mount(project());
 
+    await vi.waitFor(() => expect(container.textContent).toContain("1,234"));
     expect(fetch).toHaveBeenCalledWith(
       "https://api.github.com/repos/rhythmeta/maimaid",
       expect.objectContaining({ headers: { Accept: "application/vnd.github+json" } }),
@@ -88,7 +89,7 @@ describe("ProjectCard", () => {
   it("shows stars without a license", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => jsonResponse({ stargazers_count: 0, license: null })));
     await mount(project());
-    expect(container.textContent).toContain("0");
+    await vi.waitFor(() => expect(container.textContent).toContain("0"));
     expect(container.textContent).not.toContain("许可证");
   });
 
@@ -97,7 +98,7 @@ describe("ProjectCard", () => {
     await mount(project());
     expect(container.textContent).toContain("maimaid");
     expect(container.textContent).not.toContain("GitHub 星标数");
-    expect(container.querySelector('[data-slot="skeleton"]')).toBeNull();
+    await vi.waitFor(() => expect(container.querySelector('[data-slot="skeleton"]')).toBeNull());
   });
 
   it("reuses a cached answer instead of asking GitHub again", async () => {
@@ -106,6 +107,7 @@ describe("ProjectCard", () => {
     );
     vi.stubGlobal("fetch", fetch);
     await mount(project());
+    await vi.waitFor(() => expect(container.textContent).toContain("MIT"));
     expect(fetch).toHaveBeenCalledTimes(1);
 
     await act(async () => {
@@ -114,8 +116,8 @@ describe("ProjectCard", () => {
     });
     await mount(project());
 
+    await vi.waitFor(() => expect(container.textContent).toContain("MIT"));
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(container.textContent).toContain("MIT");
     expect(container.textContent).toContain("13");
   });
 

@@ -6,7 +6,7 @@
  * by `buildHref`, so paging never drops a filter.
  */
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 

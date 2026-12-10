@@ -84,8 +84,8 @@ describe("AnnotationLayer (server render)", () => {
     expect(html.split("article-prose")).toHaveLength(2);
   });
 
-  it("reserves the accessible landmark and the mobile entry point", () => {
-    expect(html).toContain('aria-label="批注"');
+  it("renders the entry point before loading the annotation sidebar", () => {
+    expect(html).not.toContain('aria-label="批注"');
     expect(html).toContain('aria-label="打开批注列表');
     expect(html).toContain('aria-live="polite"');
   });
@@ -134,7 +134,7 @@ describe("AnnotationLayer (client mount)", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("还没有批注");
+      expect(fetch).toHaveBeenCalledWith(expect.stringContaining("/api/annotations"), expect.anything());
     });
 
     const scope = container.querySelector("[data-annotation-scope]");
@@ -169,7 +169,7 @@ describe("AnnotationLayer (client mount)", () => {
     });
 
     await vi.waitFor(() => {
-      expect(container.textContent).toContain("还没有批注");
+      expect(fetch).toHaveBeenCalledWith("/api/auth/session", expect.anything());
     });
 
     const scope = container.querySelector("[data-annotation-scope]");

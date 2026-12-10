@@ -11,7 +11,7 @@ import { AnnotationLayer } from "@/features/annotations/components/AnnotationLay
  * Annotations are an on-demand layer: the article never reserves space for the
  * list, and the list is closed until the reader opens it.
  *
- *   - wide screens (>= 1280px) pin a non-modal panel to the right gutter;
+ *   - wide screens (>= 1024px) pin a non-modal panel to the right gutter;
  *   - narrower screens keep the bottom sheet;
  *   - in both cases the default state is closed.
  */
@@ -44,7 +44,7 @@ function stubFetch(): void {
   );
 }
 
-/** jsdom ships no matchMedia; the panel decides by the same 1280px query as CSS. */
+/** jsdom ships no matchMedia; the panel decides by the same 1024px query as CSS. */
 function stubViewport(width: number): void {
   vi.stubGlobal("matchMedia", (query: string) => {
     const isMinWidth = query.includes("min-width");
@@ -106,13 +106,17 @@ describe("AnnotationSidebar visibility", () => {
       root = createRoot(container);
       root.render(renderArticle());
     });
-    await vi.waitFor(() => {
-      expect(container.querySelector(RAIL)).not.toBeNull();
-    });
   }
 
   function rail(): HTMLElement | null {
     return container.querySelector<HTMLElement>(RAIL);
+  }
+
+  async function openSidebar(): Promise<void> {
+    await act(async () => {
+      container.querySelector<HTMLElement>(TRIGGER)?.click();
+    });
+    await vi.waitFor(() => expect(rail()).not.toBeNull());
   }
 
   /** Let the panel's exit timer run (the slide-out is 200ms). */
@@ -122,26 +126,22 @@ describe("AnnotationSidebar visibility", () => {
     });
   }
 
-  it("server-renders the landmark closed and the way in visible", () => {
+  it("server-renders the trigger and omits the unopened sidebar", () => {
     const html = renderToString(renderArticle());
-    expect(html).toContain('aria-label="批注"');
+    expect(html).not.toContain('aria-label="批注"');
     expect(html).toContain('aria-label="打开批注列表');
-    // Closed: the panel is display:none in the server markup.
     expect(html).not.toContain('role="dialog"');
   });
 
-  it("keeps the panel closed until the trigger is pressed", async () => {
+  it("keeps the panel unmounted until the trigger is pressed", async () => {
     stubViewport(1440);
     await mount();
 
     const trigger = container.querySelector<HTMLElement>(TRIGGER);
     expect(trigger).not.toBeNull();
     expect(trigger?.classList.contains("hidden")).toBe(false);
-    expect(rail()?.classList.contains("hidden")).toBe(true);
-    // Nothing is dimmed until the panel opens.
-    const dim = document.querySelector<HTMLElement>("[data-annotation-dim]");
-    expect(dim?.classList.contains("opacity-0")).toBe(true);
-    expect(dim?.classList.contains("pointer-events-none")).toBe(true);
+    expect(rail()).toBeNull();
+    expect(document.querySelector("[data-annotation-dim]")).toBeNull();
     expect(document.querySelector('[role="dialog"]')).toBeNull();
   });
 
@@ -149,9 +149,7 @@ describe("AnnotationSidebar visibility", () => {
     stubViewport(1440);
     await mount();
 
-    await act(async () => {
-      container.querySelector<HTMLElement>(TRIGGER)?.click();
-    });
+    await openSidebar();
 
     const panel = rail();
     expect(panel?.classList.contains("hidden")).toBe(false);
@@ -173,18 +171,14 @@ describe("AnnotationSidebar visibility", () => {
     stubViewport(1440);
     await mount();
 
-    await act(async () => {
-      container.querySelector<HTMLElement>(TRIGGER)?.click();
-    });
+    await openSidebar();
     await act(async () => {
       container.querySelector<HTMLElement>('button[aria-label="收起批注"]')?.click();
     });
     await flushExit();
     expect(rail()?.classList.contains("hidden")).toBe(true);
 
-    await act(async () => {
-      container.querySelector<HTMLElement>(TRIGGER)?.click();
-    });
+    await openSidebar();
     expect(rail()?.classList.contains("hidden")).toBe(false);
 
     await act(async () => {
@@ -198,9 +192,7 @@ describe("AnnotationSidebar visibility", () => {
     stubViewport(1440);
     await mount();
 
-    await act(async () => {
-      container.querySelector<HTMLElement>(TRIGGER)?.click();
-    });
+    await openSidebar();
 
     await act(async () => {
       document.querySelector<HTMLElement>("[data-annotation-dim]")?.click();
@@ -218,9 +210,7 @@ describe("AnnotationSidebar visibility", () => {
     stubViewport(1024);
     await mount();
 
-    await act(async () => {
-      container.querySelector<HTMLElement>(TRIGGER)?.click();
-    });
+    await openSidebar();
 
     expect(rail()?.classList.contains("hidden")).toBe(false);
     expect(document.querySelector('[role="dialog"]')).toBeNull();
@@ -230,9 +220,7 @@ describe("AnnotationSidebar visibility", () => {
     stubViewport(1000);
     await mount();
 
-    await act(async () => {
-      container.querySelector<HTMLElement>(TRIGGER)?.click();
-    });
+    await openSidebar();
 
     // The sheet is the only surface at this width; the aside stays out of play.
     const dialog = document.querySelector<HTMLElement>('[role="dialog"]');

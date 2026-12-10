@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 
 import { GitHubCalendar } from "@/components/portfolio/github-calendar";
 import { SectionHeading } from "@/components/portfolio/section-heading";
-import { site } from "@/content";
+import { siteConfig } from "@/content/generated/site";
 import type { GitHubActivity as Activity } from "@/content/types";
 import { fetchActivity, readCachedActivity, writeCachedActivity } from "@/lib/github-activity";
 
@@ -37,7 +37,7 @@ function summarise(days: Array<{ count: number }>) {
  * without a deploy.
  */
 export function GitHubActivity() {
-  const profile = site.author.socials.github;
+  const profile = siteConfig.author.socials.github;
   const [activity, setActivity] = useState<Activity | null>(null);
 
   useEffect(() => {

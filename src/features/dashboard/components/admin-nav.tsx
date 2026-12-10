@@ -12,7 +12,7 @@
  * lives in `lib/nav.ts`.
  */
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 

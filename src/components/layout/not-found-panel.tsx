@@ -1,7 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 import { ThemeSync } from "@/components/layout/theme-sync";
-import WarpText from "@/components/portfolio/warp-text";
+import { NotFoundWordmark } from "@/components/layout/not-found-wordmark";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -17,14 +17,7 @@ export function NotFoundPanel() {
     <>
       <ThemeSync />
       <div className="container-page flex min-h-[62vh] max-w-[64rem] flex-col items-center justify-center py-24">
-        <WarpText
-          text="404 Not Found"
-          className="h-[clamp(8rem,20vw,15rem)] w-full"
-          fontSize="clamp(3rem, 10vw, 9rem)"
-          fontWeight={800}
-          letterSpacing="-0.05em"
-          intro={false}
-        />
+        <NotFoundWordmark />
         <Button asChild size="lg" className="mt-6">
           <Link href="/">回到主页</Link>
         </Button>

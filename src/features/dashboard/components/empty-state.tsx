@@ -6,7 +6,7 @@
  * the one action that gets out of the state.
  */
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";

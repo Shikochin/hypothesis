@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRightIcon, CornerDownLeftIcon, SearchIcon } from "lucide-react";
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 
@@ -45,9 +45,11 @@ function Highlighted({ text, query }: { text: string; query: string }) {
 export function SearchDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -100,6 +102,7 @@ export function SearchDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
+        onCloseAutoFocus={onCloseAutoFocus}
         className="top-[12dvh] max-w-xl translate-y-0 gap-0 overflow-hidden p-0"
       >
         <DialogTitle className="sr-only">搜索文章</DialogTitle>

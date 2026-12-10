@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 import type { PostMeta } from "@/content/types";
 import { formatDateISO } from "@/lib/format";

@@ -1,19 +1,10 @@
-"use client";
-
-import { ArrowUpRightIcon, ScaleIcon, StarIcon } from "lucide-react";
-import { useEffect, useState } from "react";
+import { ArrowUpRightIcon } from "lucide-react";
 
 import { GitHubIcon } from "@/components/icons/brand";
+import { RepoFactsSection } from "@/components/portfolio/repo-facts-section";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { PortfolioConfig } from "@/content/types";
-import {
-  fetchRepoStats,
-  parseGitHubRepo,
-  readCachedRepoStats,
-  writeCachedRepoStats,
-  type RepoStats,
-} from "@/lib/github-repo";
-import { formatNumber } from "@/lib/format";
+import { parseGitHubRepo } from "@/lib/github-repo";
 
 type Project = PortfolioConfig["projects"][number];
 
@@ -22,11 +13,13 @@ type Project = PortfolioConfig["projects"][number];
  * a masonry, so neighbouring cards do not stretch each other.
  *
  * License and star count are public GitHub data, so the card asks GitHub itself
- * once it is on the client (see `lib/github-repo.ts`). The server HTML carries
+ * when the card approaches the viewport (see `lib/github-repo.ts`). The server HTML carries
  * only a placeholder for them: the real row replaces it when the answer
  * arrives, and the card stays without it when the answer never does.
  */
 export function ProjectCard({ project }: { project: Project }) {
+  const repository = project.repo ? parseGitHubRepo(project.repo) : null;
+
   return (
     // `break-inside-avoid` keeps a card whole inside a multi-column layout.
     <article className="surface-card mb-4 break-inside-avoid flex flex-col overflow-hidden transition-colors hover:border-line-strong">
@@ -89,74 +82,13 @@ export function ProjectCard({ project }: { project: Project }) {
           </div>
         </div>
 
-        {project.repo ? <RepoFacts repo={project.repo} /> : null}
+        {repository ? (
+          <RepoFactsSection key={project.repo} repository={repository}>
+            <RepoFactsSkeleton />
+          </RepoFactsSection>
+        ) : null}
       </div>
     </article>
-  );
-}
-
-/**
- * License and star count of a GitHub repository, loaded on the client.
- *
- * The server HTML and the loading state carry only a placeholder. The real row
- * replaces it when GitHub answers, and a failed request leaves the card without
- * the row at all — never a number the page did not receive, and never a
- * placeholder that keeps pulsing.
- */
-function RepoFacts({ repo }: { repo: string }) {
-  const ref = parseGitHubRepo(repo);
-  const [result, setResult] = useState<{ status: "loading" | "ready" | "failed"; stats: RepoStats | null }>({
-    status: "loading",
-    stats: null,
-  });
-
-  useEffect(() => {
-    if (ref === null) return undefined;
-    const cached = readCachedRepoStats(ref);
-    if (cached !== null) {
-      setResult({ status: "ready", stats: cached });
-      return undefined;
-    }
-
-    const controller = new AbortController();
-    let active = true;
-    fetchRepoStats(ref, controller.signal)
-      .then((stats) => {
-        if (!active) return;
-        writeCachedRepoStats(ref, stats);
-        setResult({ status: "ready", stats });
-      })
-      .catch(() => {
-        // Rate limited, offline, private or renamed: the card stays without the row.
-        if (active) setResult({ status: "failed", stats: null });
-      });
-    return () => {
-      active = false;
-      controller.abort();
-    };
-    // `ref` is derived from a string prop; the repo of a card does not change.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [repo]);
-
-  if (ref === null || result.status === "failed") return null;
-  if (result.stats === null) return <RepoFactsSkeleton />;
-  const stats = result.stats;
-
-  return (
-    <dl className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-line pt-3 text-[0.72rem] text-fg-subtle">
-      {stats.license ? (
-        <div className="flex items-center gap-1">
-          <dt className="sr-only">许可证</dt>
-          <ScaleIcon className="size-3.5" aria-hidden="true" />
-          <dd>{stats.license}</dd>
-        </div>
-      ) : null}
-      <div className="flex items-center gap-1">
-        <dt className="sr-only">GitHub 星标数</dt>
-        <StarIcon className="size-3.5" aria-hidden="true" />
-        <dd className="tabular-nums">{formatNumber(stats.stars)}</dd>
-      </div>
-    </dl>
   );
 }
 

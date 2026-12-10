@@ -5,7 +5,7 @@
  * list it summarises, in which case the whole card is the hit target.
  */
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 import type { ReactNode } from "react";
 
 import { Card } from "@/components/ui/card";

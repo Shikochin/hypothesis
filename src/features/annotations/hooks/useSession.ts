@@ -57,7 +57,7 @@ export function invalidateSession(): void {
   publish(INITIAL_SNAPSHOT);
 }
 
-/** Fetch (or reuse) the session. Safe to call from several components at once. */
+/** Refresh the session. Concurrent callers share the same request. */
 export function refreshSession(): Promise<void> {
   if (inFlight) return inFlight;
   inFlight = fetchSession()
@@ -82,6 +82,11 @@ export function refreshSession(): Promise<void> {
       inFlight = null;
     });
   return inFlight;
+}
+
+/** Reuse the resolved session when a deferred feature mounts. */
+export function ensureSession(): Promise<void> {
+  return snapshot.status === "ready" ? Promise.resolve() : refreshSession();
 }
 
 export function subscribeSession(listener: () => void): () => void {

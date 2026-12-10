@@ -6,7 +6,7 @@
  * other community data.
  */
 
-import Link from "next/link";
+import Link from "@/components/layout/link";
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";

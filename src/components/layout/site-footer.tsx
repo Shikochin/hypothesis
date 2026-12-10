@@ -1,4 +1,4 @@
-import TechText from "@/components/portfolio/tech-text";
+import { FooterWordmark } from "@/components/layout/footer-wordmark";
 import { site } from "@/content";
 
 export function SiteFooter() {
@@ -15,9 +15,7 @@ export function SiteFooter() {
         <div className="container-page">
           {/* The box is sized so the wordmark keeps its width-driven size with little slack above it. */}
           <section className="pb-4">
-            <div className="aspect-[39/10]">
-              <TechText text={site.title} align="left" valign="bottom" />
-            </div>
+            <FooterWordmark title={site.title} />
           </section>
 
           {/* `--border` equals `--surface-muted` in dark mode, so use the stronger token. */}
