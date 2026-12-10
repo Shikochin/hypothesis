@@ -497,7 +497,7 @@
     color: var(--success);
   }
 
-  .article-prose .code-block pre,
+  .code-block pre,
   .article-prose pre {
     margin: 0;
     padding: 1rem 1.15rem 1.15rem;
@@ -509,6 +509,7 @@
     tab-size: 2;
   }
 
+  .code-block pre code,
   .article-prose pre code {
     font-size: inherit;
     background: none;
@@ -518,22 +519,22 @@
   }
 
   /* Shiki dual themes: colours come from CSS variables written by the highlighter. */
-  .article-prose .shiki,
-  .article-prose .shiki span {
+  .shiki,
+  .shiki span {
     color: var(--shiki-light);
     background-color: transparent;
   }
 
-  .article-prose .shiki {
+  .shiki {
     background-color: var(--shiki-light-bg);
   }
 
-  .dark .article-prose .shiki,
-  .dark .article-prose .shiki span {
+  .dark .shiki,
+  .dark .shiki span {
     color: var(--shiki-dark);
   }
 
-  .dark .article-prose .shiki {
+  .dark .shiki {
     background-color: var(--shiki-dark-bg);
   }
 
