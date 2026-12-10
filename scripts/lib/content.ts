@@ -179,9 +179,10 @@ export function hashBody(body: string): string {
 }
 
 /**
- * Wraps highlighted code blocks with a header (language label + copy button).
- * Runs after Shiki, so the raw code can be recovered from the highlighted tree
- * without duplicating it into an attribute.
+ * Wraps highlighted code blocks with a macOS-style header: three decorative
+ * traffic lights, the language label and a copy button. Runs after Shiki, so the
+ * raw code can be recovered from the highlighted tree without duplicating it
+ * into an attribute.
  */
 const rehypeCodeBlockFrame: Plugin<[], Root> = () => (tree) => {
   visit(tree, "element", (node: Element, index, parent) => {
@@ -197,17 +198,39 @@ const rehypeCodeBlockFrame: Plugin<[], Root> = () => (tree) => {
       .find((value) => value.startsWith("language-"))
       ?.replace("language-", "");
 
-    const header: Element = {
+    const dot = (color: "red" | "yellow" | "green"): Element => ({
       type: "element",
-      tagName: "div",
-      properties: { className: ["code-block__header"] },
+      tagName: "span",
+      properties: { className: ["code-block__dot", `code-block__dot--${color}`] },
+      children: [],
+    });
+
+    const meta: Element = {
+      type: "element",
+      tagName: "span",
+      properties: { className: ["code-block__meta"] },
       children: [
+        {
+          type: "element",
+          tagName: "span",
+          properties: { className: ["code-block__dots"], "aria-hidden": "true" },
+          children: [dot("red"), dot("yellow"), dot("green")],
+        },
         {
           type: "element",
           tagName: "span",
           properties: { className: ["code-block__lang"] },
           children: [{ type: "text", value: language ?? "text" }],
         },
+      ],
+    };
+
+    const header: Element = {
+      type: "element",
+      tagName: "div",
+      properties: { className: ["code-block__header"] },
+      children: [
+        meta,
         {
           type: "element",
           tagName: "button",
