@@ -255,6 +255,61 @@ const rehypeCodeBlockFrame: Plugin<[], Root> = () => (tree) => {
   });
 };
 
+/**
+ * A markdown image alone in a paragraph becomes a real `<figure>` with a
+ * caption (the title, falling back to the alt text).
+ *
+ * MDX wraps every image in a `<p>`; rendering a `<figure>` component for it
+ * would nest a block element inside a paragraph, which the HTML parser and
+ * React's hydration both reject. Images that sit inline with text are left
+ * alone — the renderer draws those as plain `<img>`.
+ */
+const rehypeImageFigure: Plugin<[], Root> = () => (tree) => {
+  visit(tree, "element", (node: Element, index, parent) => {
+    if (node.tagName !== "p" || parent === undefined || index === undefined) return;
+    const meaningful = node.children.filter(
+      (child) => !(child.type === "text" && child.value.trim() === ""),
+    );
+    if (meaningful.length !== 1) return;
+    const image = meaningful[0];
+    if (image === undefined || image.type !== "element" || image.tagName !== "img") return;
+
+    const title = image.properties?.title;
+    const alt = image.properties?.alt;
+    const caption =
+      typeof title === "string" ? title : typeof alt === "string" ? alt.trim() : "";
+
+    const figure: Element = {
+      type: "element",
+      tagName: "figure",
+      properties: { className: ["article-figure"] },
+      children: [
+        {
+          ...image,
+          properties: {
+            ...image.properties,
+            loading: "lazy",
+            decoding: "async",
+            "data-annotation-ignore": "",
+          },
+        },
+        ...(caption.length > 0
+          ? [
+              {
+                type: "element" as const,
+                tagName: "figcaption",
+                properties: {},
+                children: [{ type: "text" as const, value: caption }],
+              },
+            ]
+          : []),
+      ],
+    };
+
+    parent.children[index] = figure as ElementContent;
+  });
+};
+
 function mdxPipeline(headings: Heading[]): {
   remarkPlugins: PluggableList;
   rehypePlugins: PluggableList;
@@ -294,6 +349,7 @@ function mdxPipeline(headings: Heading[]): {
           defaultColor: false,
         },
       ],
+      rehypeImageFigure,
     ],
   };
 }

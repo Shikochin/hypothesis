@@ -17,15 +17,27 @@ function MdxLink({ href = "", children, ...props }: ComponentProps<"a">) {
   );
 }
 
-function MdxImage({ src, alt = "", title }: ComponentProps<"img">) {
+/**
+ * Inline markdown image.
+ *
+ * Standalone images are already turned into a `<figure>` at build time by the
+ * `rehypeImageFigure` plugin, so this component only ever runs for an image
+ * that sits inside a paragraph with text — rendering a block element there
+ * would produce `<figure>` inside `<p>` and break hydration.
+ */
+function MdxImage({ src, alt = "", title, ...props }: ComponentProps<"img">) {
   if (typeof src !== "string" || src.length === 0) return null;
-  const caption = title ?? alt;
   return (
-    <figure className="article-figure">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={src} alt={alt} title={title} loading="lazy" decoding="async" data-annotation-ignore="" />
-      {caption ? <figcaption>{caption}</figcaption> : null}
-    </figure>
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={src}
+      alt={alt}
+      title={title}
+      loading="lazy"
+      decoding="async"
+      data-annotation-ignore=""
+      {...props}
+    />
   );
 }
 

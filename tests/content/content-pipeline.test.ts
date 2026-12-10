@@ -346,6 +346,42 @@ describe("compiled MDX modules", () => {
     expect(source).toContain('"aria-hidden": "true"');
   });
 
+  it("turns a standalone markdown image into a figure with a caption", async () => {
+    await writePost(
+      "image.mdx",
+      POST_TEMPLATE({
+        title: "Image",
+        body: '![替代文本](/images/banner.png "图片说明")',
+      }),
+    );
+
+    const build = await buildContentTree(root);
+    const source = build.posts[0]!.source;
+
+    expect(source).toContain("article-figure");
+    expect(source).toContain("figcaption");
+    expect(source).toContain("图片说明");
+    expect(source).toContain("data-annotation-ignore");
+    // Nothing block-level is left inside a paragraph.
+    expect(source).not.toContain('_jsx("figure"');
+    expect(source).not.toMatch(/tagName: "p"[\s\S]{0,120}figure/);
+  });
+
+  it("keeps an image that sits inside a text paragraph inline", async () => {
+    await writePost(
+      "inline-image.mdx",
+      POST_TEMPLATE({
+        title: "Inline image",
+        body: "前面的文字 ![图标](/images/avatar.svg) 后面的文字。",
+      }),
+    );
+
+    const build = await buildContentTree(root);
+    const source = build.posts[0]!.source;
+    expect(source).toContain("/images/avatar.svg");
+    expect(source).not.toContain("figcaption");
+  });
+
   it("keeps custom component imports from the article", async () => {
     await writePost(
       "with-import.mdx",
