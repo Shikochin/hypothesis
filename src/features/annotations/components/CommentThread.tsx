@@ -7,6 +7,7 @@ import type { ReactElement } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { formatTimestamp } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
@@ -91,9 +92,9 @@ export function CommentThread({
   const tree = useMemo(() => buildCommentTree(comments), [comments]);
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<AnnotationCommentDto | null>(null);
 
   const handleDelete = async (comment: AnnotationCommentDto): Promise<void> => {
-    if (typeof window !== "undefined" && !window.confirm("确定删除这条回复？")) return;
     const result = await onDeleteComment(comment.id);
     if (!result.ok) setActionError(result.message);
   };
@@ -141,7 +142,7 @@ export function CommentThread({
                 if (result.ok) setReplyingTo(null);
                 return result;
               }}
-              onDelete={handleDelete}
+              onDelete={(comment) => setPendingDelete(comment)}
               onLike={onLike}
             />
           ))}
@@ -153,6 +154,22 @@ export function CommentThread({
           {actionError}
         </p>
       ) : null}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+        title="删除这条回复？"
+        description="删除后不可恢复，这条回复会显示为占位。"
+        confirmLabel="删除"
+        danger
+        onConfirm={() => {
+          const target = pendingDelete;
+          setPendingDelete(null);
+          if (target) void handleDelete(target);
+        }}
+      />
     </div>
   );
 }
@@ -162,7 +179,7 @@ type CommentItemProps = {
   replyingTo: string | null;
   onReplyToggle: (commentId: string) => void;
   onReply: (parentId: string, content: string) => Promise<ReplyResult>;
-  onDelete: (comment: AnnotationCommentDto) => Promise<void>;
+  onDelete: (comment: AnnotationCommentDto) => void;
   onLike?: (comment: AnnotationCommentDto) => void;
 };
 
@@ -185,7 +202,7 @@ function CommentItem({
     <li data-comment-id={comment.id} data-depth={depth}>
       <article className={cn(pending && "opacity-70")}>
         <header className="flex items-center gap-1.5 text-[0.7rem] text-fg-subtle">
-          <Avatar className="size-5">
+          <Avatar className="size-6">
             {comment.author.avatarUrl ? (
               <AvatarImage src={comment.author.avatarUrl} alt="" loading="lazy" />
             ) : null}

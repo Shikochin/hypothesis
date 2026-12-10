@@ -7,6 +7,7 @@ import type { ReactElement } from "react";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { RelativeTime } from "@/components/ui/relative-time";
 import { cn } from "@/lib/utils";
 
@@ -26,8 +27,17 @@ const MAX_INDENT_LEVEL = 4;
 
 export type ArticleCommentsProps = {
   articleSlug: string;
+  /** Where GitHub sign-in should return to; derived from the slug by default. */
+  loginReturnTo?: string;
   className?: string;
 };
+
+/** `page:friends` stores comments under a page slug; link back to `/friends`. */
+function defaultLoginPath(articleSlug: string): string {
+  return articleSlug.startsWith("page:")
+    ? `/${articleSlug.slice("page:".length)}`
+    : `/posts/${articleSlug}`;
+}
 
 /**
  * Article comments, owned by the site.
@@ -37,7 +47,11 @@ export type ArticleCommentsProps = {
  * once on the client: article pages are static, and the server-rendered shell
  * only needs the heading plus a skeleton.
  */
-export function ArticleComments({ articleSlug, className }: ArticleCommentsProps): ReactElement {
+export function ArticleComments({
+  articleSlug,
+  loginReturnTo,
+  className,
+}: ArticleCommentsProps): ReactElement {
   const session = useSessionStore();
   const [comments, setComments] = useState<PostCommentDto[]>([]);
   const [status, setStatus] = useState<Status>("loading");
@@ -45,8 +59,9 @@ export function ArticleComments({ articleSlug, className }: ArticleCommentsProps
   const [replyingTo, setReplyingTo] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
   const [reloadKey, setReloadKey] = useState(0);
+  const [pendingDelete, setPendingDelete] = useState<PostCommentDto | null>(null);
 
-  const loginHref = buildLoginUrl(`/posts/${articleSlug}`);
+  const loginHref = buildLoginUrl(loginReturnTo ?? defaultLoginPath(articleSlug));
 
   useEffect(() => {
     void refreshSession();
@@ -129,7 +144,6 @@ export function ArticleComments({ articleSlug, className }: ArticleCommentsProps
 
   const remove = useCallback(
     async (comment: PostCommentDto) => {
-      if (typeof window !== "undefined" && !window.confirm("确定删除这条评论？")) return;
       try {
         await deletePostComment(articleSlug, comment.id);
         setActionError(null);
@@ -182,7 +196,7 @@ export function ArticleComments({ articleSlug, className }: ArticleCommentsProps
           onReplyToggle={() => setReplyingTo(comment.id)}
           onCancelReply={() => setReplyingTo(null)}
           onSubmit={(content) => submit(content, comment.id)}
-          onDelete={() => void remove(comment)}
+          onDelete={() => setPendingDelete(comment)}
           onLike={() => void toggleLike(comment)}
         />
         {replies.length > 0 ? (
@@ -282,6 +296,22 @@ export function ArticleComments({ articleSlug, className }: ArticleCommentsProps
           {roots.map((root) => renderThread(root, 1))}
         </ol>
       ) : null}
+
+      <ConfirmDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+        title="删除这条评论？"
+        description="删除后正文会显示占位，恢复需要管理员在后台处理。"
+        confirmLabel="删除"
+        danger
+        onConfirm={() => {
+          const target = pendingDelete;
+          setPendingDelete(null);
+          if (target) void remove(target);
+        }}
+      />
     </section>
   );
 }
@@ -322,7 +352,7 @@ function CommentRow({
   return (
     <article className={cn(deleted || hidden ? "opacity-70" : undefined)}>
       <header className="flex items-center gap-1.5 text-[0.72rem] text-fg-subtle">
-        <Avatar className="size-6">
+        <Avatar className="size-7">
           {comment.author.avatarUrl ? (
             <AvatarImage src={comment.author.avatarUrl} alt="" loading="lazy" />
           ) : null}

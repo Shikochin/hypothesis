@@ -132,7 +132,7 @@ function stubFetch(session: unknown, comments: unknown): void {
       if (url.includes("/like")) {
         return jsonResponse({ data: { likeCount: 2, likedByMe: true } });
       }
-      if (url.includes("/api/posts/hello/comments")) {
+      if (url.includes("/api/posts/") && url.includes("/comments") && !url.includes("/like")) {
         return jsonResponse({ data: { comments } });
       }
       return jsonResponse({ data: null });
@@ -162,10 +162,10 @@ describe("ArticleComments", () => {
     document.body.innerHTML = "";
   });
 
-  async function mount(): Promise<void> {
+  async function mount(articleSlug = "hello"): Promise<void> {
     await act(async () => {
       root = createRoot(container);
-      root.render(<ArticleComments articleSlug="hello" />);
+      root.render(<ArticleComments articleSlug={articleSlug} />);
     });
   }
 
@@ -239,6 +239,44 @@ describe("ArticleComments", () => {
       expect(container.querySelector('textarea[placeholder="写下你的评论…"]')).not.toBeNull();
     });
     expect(container.textContent).toContain("还没有评论，来说点什么。");
+  });
+
+  it("returns page comments to their own page after sign-in", async () => {
+    stubFetch(ANONYMOUS, []);
+    await mount("page:friends");
+
+    await vi.waitFor(() => {
+      const link = container.querySelector<HTMLAnchorElement>('a[href*="/api/auth/github"]');
+      expect(link).not.toBeNull();
+      expect(link?.getAttribute("href")).toContain("returnTo=%2Ffriends");
+    });
+  });
+
+  it("confirms a delete in a dialog instead of window.confirm", async () => {
+    const confirm = vi.spyOn(window, "confirm");
+    stubFetch(SIGNED_IN, [{ ...COMMENTS[0], isMine: true, canDelete: true }]);
+    await mount();
+
+    await vi.waitFor(() => {
+      expect(container.textContent).toContain("引用块和列表的节奏感挺舒服的。");
+    });
+
+    await act(async () => {
+      container.querySelector<HTMLElement>('button[aria-label="删除评论"]')?.click();
+    });
+
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="alertdialog"]')).not.toBeNull();
+    });
+    expect(confirm).not.toHaveBeenCalled();
+
+    await act(async () => {
+      document.querySelector<HTMLElement>('[role="alertdialog"] button')?.click();
+    });
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="alertdialog"]')).toBeNull();
+    });
+    confirm.mockRestore();
   });
 
   it("explains a failed load and offers a retry", async () => {
