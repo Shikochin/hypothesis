@@ -27,7 +27,8 @@
         "smoke": "tsx scripts/smoke-api.ts",
         "format": "prettier --write .",
         "format:check": "prettier --check .",
-        "lint": "oxlint"
+        "lint": "oxlint",
+        "prepare": "husky"
     },
     "dependencies": {
         "@fontsource-variable/noto-sans-sc": "^5.3.2",
@@ -74,7 +75,9 @@
         "concurrently": "10.1.0",
         "github-slugger": "2.0.0",
         "hast-util-to-string": "3.0.1",
+        "husky": "^9.1.7",
         "jsdom": "31.0.1",
+        "lint-staged": "^17.7.0",
         "oxlint": "1.97.0",
         "postcss": "8.5.34",
         "prettier": "3.10.2",
