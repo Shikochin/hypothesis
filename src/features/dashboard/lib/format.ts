@@ -7,18 +7,18 @@
  */
 
 import {
-  formatNumber,
-  formatRelativeTime,
-  formatTimestamp,
-} from "@/lib/format";
-import { truncate } from "@/lib/utils";
+    formatNumber,
+    formatRelativeTime,
+    formatTimestamp,
+} from '@/lib/format';
+import { truncate } from '@/lib/utils';
 
 export { formatNumber, formatRelativeTime, formatTimestamp };
 
 /** Short form of a UUID for dense tables. The full id stays available on hover/copy. */
 export function shortId(value: string, length = 8): string {
-  if (value.length <= length) return value;
-  return value.slice(0, length);
+    if (value.length <= length) return value;
+    return value.slice(0, length);
 }
 
 /**
@@ -28,25 +28,25 @@ export function shortId(value: string, length = 8): string {
  * and `null` (a report whose target was hard-removed) becomes an empty string.
  */
 export function excerpt(value: string | null | undefined, max = 120): string {
-  if (value === null || value === undefined) return "";
-  const collapsed = value.replace(/\s+/g, " ").trim();
-  if (collapsed === "") return "";
-  return truncate(collapsed, max);
+    if (value === null || value === undefined) return '';
+    const collapsed = value.replace(/\s+/g, ' ').trim();
+    if (collapsed === '') return '';
+    return truncate(collapsed, max);
 }
 
 /** `3 天前` style age, anchored to a server-rendered `now`. */
 export function ageLabel(value: string, now: number): string {
-  return formatRelativeTime(value, now);
+    return formatRelativeTime(value, now);
 }
 
 /** `25%` — used for the "已处理" share of the report queue. */
 export function sharePercent(part: number, total: number): string {
-  if (total <= 0 || part <= 0) return "0%";
-  const rounded = Math.round((part / total) * 100);
-  return `${Math.min(100, rounded)}%`;
+    if (total <= 0 || part <= 0) return '0%';
+    const rounded = Math.round((part / total) * 100);
+    return `${Math.min(100, rounded)}%`;
 }
 
 /** `12 / 48` style progress label for a queue. */
 export function fractionLabel(part: number, total: number): string {
-  return `${formatNumber(part)} / ${formatNumber(total)}`;
+    return `${formatNumber(part)} / ${formatNumber(total)}`;
 }

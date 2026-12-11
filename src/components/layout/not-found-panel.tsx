@@ -1,8 +1,8 @@
-import Link from "@/components/layout/link";
+import Link from '@/components/layout/link';
 
-import { ThemeSync } from "@/components/layout/theme-sync";
-import { NotFoundWordmark } from "@/components/layout/not-found-wordmark";
-import { Button } from "@/components/ui/button";
+import { ThemeSync } from '@/components/layout/theme-sync';
+import { NotFoundWordmark } from '@/components/layout/not-found-wordmark';
+import { Button } from '@/components/ui/button';
 
 /**
  * The 404 body shared by the root boundary (unmatched URLs) and the site-group
@@ -13,15 +13,15 @@ import { Button } from "@/components/ui/button";
  * especially in development.
  */
 export function NotFoundPanel() {
-  return (
-    <>
-      <ThemeSync />
-      <div className="container-page flex min-h-[62vh] max-w-[64rem] flex-col items-center justify-center py-24">
-        <NotFoundWordmark />
-        <Button asChild size="lg" className="mt-6">
-          <Link href="/">回到主页</Link>
-        </Button>
-      </div>
-    </>
-  );
+    return (
+        <>
+            <ThemeSync />
+            <div className="container-page flex min-h-[62vh] max-w-[64rem] flex-col items-center justify-center py-24">
+                <NotFoundWordmark />
+                <Button asChild size="lg" className="mt-6">
+                    <Link href="/">回到主页</Link>
+                </Button>
+            </div>
+        </>
+    );
 }

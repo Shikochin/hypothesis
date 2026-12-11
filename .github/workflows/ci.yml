@@ -1,51 +1,51 @@
 name: CI
 
 on:
-  push:
-    branches: [main]
-  pull_request:
+    push:
+        branches: [main]
+    pull_request:
 
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+    group: ci-${{ github.ref }}
+    cancel-in-progress: true
 
 env:
-  # Public, non-secret URLs used when prerendering. Override in repository
-  # variables if the site is served from a different origin.
-  SITE_URL: ${{ vars.SITE_URL || 'https://shikoch.in' }}
+    # Public, non-secret URLs used when prerendering. Override in repository
+    # variables if the site is served from a different origin.
+    SITE_URL: ${{ vars.SITE_URL || 'https://shikoch.in' }}
 
 jobs:
-  verify:
-    name: Lint, test and build
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
+    verify:
+        name: Lint, test and build
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
 
-      - uses: pnpm/action-setup@v6
-        with:
-          version: 11.24.0
+            - uses: pnpm/action-setup@v6
+              with:
+                  version: 11.24.0
 
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: pnpm
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: 22
+                  cache: pnpm
 
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile
+            - name: Install dependencies
+              run: pnpm install --frozen-lockfile
 
-      - name: Validate content
-        run: pnpm content:check
+            - name: Validate content
+              run: pnpm content:check
 
-      - name: Type check
-        run: pnpm typecheck
+            - name: Type check
+              run: pnpm typecheck
 
-      - name: Unit and integration tests
-        run: pnpm test
+            - name: Unit and integration tests
+              run: pnpm test
 
-      - name: Build Next.js app
-        run: pnpm build
+            - name: Build Next.js app
+              run: pnpm build
 
-      - name: Build Cloudflare Worker bundle
-        run: pnpm exec opennextjs-cloudflare build
-        env:
-          NEXT_TELEMETRY_DISABLED: "1"
+            - name: Build Cloudflare Worker bundle
+              run: pnpm exec opennextjs-cloudflare build
+              env:
+                  NEXT_TELEMETRY_DISABLED: '1'

@@ -5,35 +5,38 @@
  * row clear of the dock.
  */
 
-import type { ReactNode } from "react";
+import type { ReactNode } from 'react';
 
-import type { SessionUser } from "@/features/annotations/types";
+import type { SessionUser } from '@/features/annotations/types';
 
-import { AdminBreadcrumb, AdminDock } from "@/features/dashboard/components/admin-nav";
+import {
+    AdminBreadcrumb,
+    AdminDock,
+} from '@/features/dashboard/components/admin-nav';
 
 export function AdminShell({
-  viewer,
-  children,
+    viewer,
+    children,
 }: {
-  viewer: SessionUser;
-  children: ReactNode;
+    viewer: SessionUser;
+    children: ReactNode;
 }) {
-  return (
-    <div className="min-h-dvh">
-      <div className="mx-auto w-full max-w-[84rem] px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pt-6">
-        <div className="flex min-w-0 flex-col">
-          <AdminBreadcrumb />
-          {/*
+    return (
+        <div className="min-h-dvh">
+            <div className="mx-auto w-full max-w-[84rem] px-4 pb-28 pt-4 sm:px-6 lg:px-8 lg:pt-6">
+                <div className="flex min-w-0 flex-col">
+                    <AdminBreadcrumb />
+                    {/*
             `id="main"` is the target of the skip link in the root layout; admin
             pages are rendered outside the public `(site)` group, which is what
             normally provides that landmark.
           */}
-          <main id="main" aria-label="社区管理内容" className="mt-5">
-            {children}
-          </main>
+                    <main id="main" aria-label="社区管理内容" className="mt-5">
+                        {children}
+                    </main>
+                </div>
+            </div>
+            <AdminDock viewer={viewer} />
         </div>
-      </div>
-      <AdminDock viewer={viewer} />
-    </div>
-  );
+    );
 }

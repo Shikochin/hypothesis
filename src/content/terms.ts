@@ -8,16 +8,16 @@
 
 /** Normalised slug used for tag routes. Keeps CJK characters. */
 export function toTermSlug(value: string): string {
-  return value
-    .trim()
-    .toLowerCase()
-    .replace(/[\s/\\?#%]+/g, "-")
-    .replace(/^-+|-+$/g, "");
+    return value
+        .trim()
+        .toLowerCase()
+        .replace(/[\s/\\?#%]+/g, '-')
+        .replace(/^-+|-+$/g, '');
 }
 
 /** Percent-encodes a slug for use in an href. */
 export function termHref(value: string): string {
-  return `/tags/${encodeURIComponent(toTermSlug(value))}`;
+    return `/tags/${encodeURIComponent(toTermSlug(value))}`;
 }
 
 /**
@@ -26,29 +26,29 @@ export function termHref(value: string): string {
  * route decodes defensively before matching.
  */
 export function decodeTermParam(value: string): string {
-  try {
-    return decodeURIComponent(value);
-  } catch {
-    return value;
-  }
+    try {
+        return decodeURIComponent(value);
+    } catch {
+        return value;
+    }
 }
 
 /** Reserved route segments that a content page may not claim. */
 export const RESERVED_PAGE_SLUGS = new Set([
-  "api",
-  "admin",
-  "posts",
-  "tags",
-  "friends",
-  "archive",
-  "search",
-  "feed.xml",
-  "sitemap.xml",
-  "robots.txt",
-  "login",
-  "auth",
-  "images",
-  "icons",
-  "files",
-  "favicon.ico",
+    'api',
+    'admin',
+    'posts',
+    'tags',
+    'friends',
+    'archive',
+    'search',
+    'feed.xml',
+    'sitemap.xml',
+    'robots.txt',
+    'login',
+    'auth',
+    'images',
+    'icons',
+    'files',
+    'favicon.ico',
 ]);

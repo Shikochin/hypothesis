@@ -7,21 +7,21 @@
  */
 
 export type MediaHttpMetadata = {
-  contentType?: string;
+    contentType?: string;
 };
 
 export type MediaObject = {
-  body: ReadableStream;
-  size: number;
-  httpMetadata?: MediaHttpMetadata;
+    body: ReadableStream;
+    size: number;
+    httpMetadata?: MediaHttpMetadata;
 };
 
 export interface MediaBucket {
-  put(
-    key: string,
-    value: ReadableStream | ArrayBuffer,
-    options?: { httpMetadata?: MediaHttpMetadata },
-  ): Promise<unknown>;
-  get(key: string): Promise<MediaObject | null>;
-  delete(key: string): Promise<void>;
+    put(
+        key: string,
+        value: ReadableStream | ArrayBuffer,
+        options?: { httpMetadata?: MediaHttpMetadata },
+    ): Promise<unknown>;
+    get(key: string): Promise<MediaObject | null>;
+    delete(key: string): Promise<void>;
 }

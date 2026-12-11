@@ -17,59 +17,59 @@
  */
 
 import type {
-  AnnotationStatus,
-  UserRole,
-  UserStatus,
-} from "@/features/annotations/types";
+    AnnotationStatus,
+    UserRole,
+    UserStatus,
+} from '@/features/annotations/types';
 
 /** The minimal signed-in actor, or `null` for anonymous visitors. */
-export type Viewer =
-  | { id: string; role: UserRole; status: UserStatus }
-  | null;
+export type Viewer = { id: string; role: UserRole; status: UserStatus } | null;
 
 /** True when the viewer is signed in. */
 export function isSignedIn(viewer: Viewer): boolean {
-  return viewer !== null;
+    return viewer !== null;
 }
 
 /** True when the viewer's account is banned (reads stay available). */
 export function isBanned(viewer: Viewer): boolean {
-  return viewer !== null && viewer.status === "banned";
+    return viewer !== null && viewer.status === 'banned';
 }
 
 /** True when the viewer's account can act (signed in and not banned). */
 export function isActive(viewer: Viewer): boolean {
-  return viewer !== null && viewer.status === "active";
+    return viewer !== null && viewer.status === 'active';
 }
 
 /** Role check only — used for "is this an admin account" display decisions. */
 export function isAdmin(viewer: Viewer): boolean {
-  return viewer !== null && viewer.role === "admin";
+    return viewer !== null && viewer.role === 'admin';
 }
 
 /** True when the viewer may use moderation endpoints. */
 export function canModerate(viewer: Viewer): boolean {
-  return isActive(viewer) && isAdmin(viewer);
+    return isActive(viewer) && isAdmin(viewer);
 }
 
 /** True when `authorId` owns the current viewer's identity. */
 export function isMine(viewer: Viewer, authorId: string): boolean {
-  return viewer !== null && viewer.id === authorId;
+    return viewer !== null && viewer.id === authorId;
 }
 
 /** Authors and moderators may soft delete a piece of content. */
 export function canDelete(viewer: Viewer, authorId: string): boolean {
-  return isActive(viewer) && (isMine(viewer, authorId) || canModerate(viewer));
+    return (
+        isActive(viewer) && (isMine(viewer, authorId) || canModerate(viewer))
+    );
 }
 
 /** An annotation whose anchor was lost in the current article revision. */
 export function isOrphaned(status: AnnotationStatus): boolean {
-  return status === "orphaned";
+    return status === 'orphaned';
 }
 
 /** Statuses that are only visible to their author and to moderators. */
 export function isRestrictedStatus(status: AnnotationStatus): boolean {
-  return status !== "active";
+    return status !== 'active';
 }
 
 /**
@@ -77,20 +77,20 @@ export function isRestrictedStatus(status: AnnotationStatus): boolean {
  * `authorId`. Used by list queries and by single-resource 404 handling.
  */
 export function canSeeAnnotation(
-  viewer: Viewer,
-  annotation: { authorId: string; status: AnnotationStatus },
+    viewer: Viewer,
+    annotation: { authorId: string; status: AnnotationStatus },
 ): boolean {
-  if (annotation.status === "active") return true;
-  return isMine(viewer, annotation.authorId) || canModerate(viewer);
+    if (annotation.status === 'active') return true;
+    return isMine(viewer, annotation.authorId) || canModerate(viewer);
 }
 
 /** Comments have no `orphaned` status. */
 export function canSeeComment(
-  viewer: Viewer,
-  comment: { authorId: string; status: "active" | "hidden" | "deleted" },
+    viewer: Viewer,
+    comment: { authorId: string; status: 'active' | 'hidden' | 'deleted' },
 ): boolean {
-  if (comment.status === "active") return true;
-  return isMine(viewer, comment.authorId) || canModerate(viewer);
+    if (comment.status === 'active') return true;
+    return isMine(viewer, comment.authorId) || canModerate(viewer);
 }
 
 /**
@@ -98,29 +98,29 @@ export function canSeeComment(
  * admin session lock every admin out of the dashboard.
  */
 export function canChangeUser(
-  viewer: Viewer,
-  target: { id: string; role: UserRole; status: UserStatus },
-  patch: { role?: UserRole; status?: UserStatus },
+    viewer: Viewer,
+    target: { id: string; role: UserRole; status: UserStatus },
+    patch: { role?: UserRole; status?: UserStatus },
 ): boolean {
-  if (!canModerate(viewer)) return false;
-  if (viewer === null) return false;
-  if (target.id !== viewer.id) return true;
-  if (patch.role !== undefined && patch.role !== "admin") return false;
-  if (patch.status !== undefined && patch.status !== "active") return false;
-  return true;
+    if (!canModerate(viewer)) return false;
+    if (viewer === null) return false;
+    if (target.id !== viewer.id) return true;
+    if (patch.role !== undefined && patch.role !== 'admin') return false;
+    if (patch.status !== undefined && patch.status !== 'active') return false;
+    return true;
 }
 
 /** True when the GitHub login is listed in `ADMIN_GITHUB_LOGINS`. */
 export function isAdminLogin(
-  login: string,
-  adminLogins: string | undefined,
+    login: string,
+    adminLogins: string | undefined,
 ): boolean {
-  if (!adminLogins) return false;
-  const wanted = login.trim().toLowerCase();
-  if (wanted === "") return false;
-  return adminLogins
-    .split(",")
-    .map((entry) => entry.trim().toLowerCase())
-    .filter((entry) => entry !== "")
-    .includes(wanted);
+    if (!adminLogins) return false;
+    const wanted = login.trim().toLowerCase();
+    if (wanted === '') return false;
+    return adminLogins
+        .split(',')
+        .map((entry) => entry.trim().toLowerCase())
+        .filter((entry) => entry !== '')
+        .includes(wanted);
 }

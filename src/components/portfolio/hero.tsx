@@ -1,17 +1,17 @@
-import { MailIcon } from 'lucide-react'
-import { Fragment } from 'react'
+import { MailIcon } from 'lucide-react';
+import { Fragment } from 'react';
 
-import { GitHubIcon, XIcon } from '@/components/icons/brand'
-import { Age } from '@/components/portfolio/age'
-import { RotatingText } from '@/components/portfolio/rotating-text'
-import { Button } from '@/components/ui/button'
-import { portfolio, site } from '@/content'
+import { GitHubIcon, XIcon } from '@/components/icons/brand';
+import { Age } from '@/components/portfolio/age';
+import { RotatingText } from '@/components/portfolio/rotating-text';
+import { Button } from '@/components/ui/button';
+import { portfolio, site } from '@/content';
 
-const AGE_TOKEN = '{age}'
+const AGE_TOKEN = '{age}';
 
 function handleOf(url: string | undefined): string | undefined {
-    const segment = url?.replace(/\/+$/, '').split('/').pop()
-    return segment ? `@${segment}` : undefined
+    const segment = url?.replace(/\/+$/, '').split('/').pop();
+    return segment ? `@${segment}` : undefined;
 }
 
 /**
@@ -19,9 +19,9 @@ function handleOf(url: string | undefined): string | undefined {
  * it, name, handle, bio and the links that identify the author elsewhere.
  */
 export function PortfolioHero() {
-    const { hero } = portfolio
-    const socials = site.author.socials
-    const handle = handleOf(socials.x)
+    const { hero } = portfolio;
+    const socials = site.author.socials;
+    const handle = handleOf(socials.x);
 
     return (
         <section className="pt-10 pb-10 sm:pt-12">
@@ -137,5 +137,5 @@ export function PortfolioHero() {
                 ) : null}
             </div>
         </section>
-    )
+    );
 }

@@ -1,21 +1,21 @@
-import type { Metadata } from 'next'
-import Link from '@/components/layout/link'
+import type { Metadata } from 'next';
+import Link from '@/components/layout/link';
 
-import { PageHeader } from '@/components/layout/page-header'
-import { Badge } from '@/components/ui/badge'
-import { getTags } from '@/content'
-import { termHref } from '@/content/terms'
-import { buildMetadata } from '@/lib/seo'
+import { PageHeader } from '@/components/layout/page-header';
+import { Badge } from '@/components/ui/badge';
+import { getTags } from '@/content';
+import { termHref } from '@/content/terms';
+import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
     title: '标签',
     description: '按标签浏览全部文章。',
     path: '/tags',
-})
+});
 
 export default function TagsPage() {
-    const tags = getTags()
-    const max = Math.max(...tags.map((tag) => tag.count), 1)
+    const tags = getTags();
+    const max = Math.max(...tags.map((tag) => tag.count), 1);
 
     return (
         <div className="container-page">
@@ -27,7 +27,7 @@ export default function TagsPage() {
 
             <div className="flex flex-wrap gap-2.5">
                 {tags.map((tag) => {
-                    const weight = tag.count / max
+                    const weight = tag.count / max;
                     return (
                         <Link key={tag.slug} href={termHref(tag.name)}>
                             <Badge
@@ -40,9 +40,9 @@ export default function TagsPage() {
                                 </span>
                             </Badge>
                         </Link>
-                    )
+                    );
                 })}
             </div>
         </div>
-    )
+    );
 }

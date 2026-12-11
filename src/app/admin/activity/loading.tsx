@@ -1,11 +1,11 @@
-import { Skeleton } from "@/components/ui/skeleton";
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function AdminActivityLoading() {
-  return (
-    <div className="flex flex-col gap-4" role="status" aria-busy="true">
-      <span className="sr-only">正在载入审计日志…</span>
-      <Skeleton className="h-8 w-24" />
-      <Skeleton className="h-[30rem] w-full rounded-lg" />
-    </div>
-  );
+    return (
+        <div className="flex flex-col gap-4" role="status" aria-busy="true">
+            <span className="sr-only">正在载入审计日志…</span>
+            <Skeleton className="h-8 w-24" />
+            <Skeleton className="h-[30rem] w-full rounded-lg" />
+        </div>
+    );
 }

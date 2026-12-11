@@ -1,21 +1,21 @@
-import type { Metadata } from 'next'
+import type { Metadata } from 'next';
 
-import { CodeBlock } from '@/components/article/code-block'
-import { CodeEnhancer } from '@/components/article/code-enhancer'
-import { PageHeader } from '@/components/layout/page-header'
-import { ArticleComments } from '@/features/comments/article-comments'
-import { getFriends, getSite } from '@/content'
-import type { Friend } from '@/content/types'
-import { buildMetadata } from '@/lib/seo'
+import { CodeBlock } from '@/components/article/code-block';
+import { CodeEnhancer } from '@/components/article/code-enhancer';
+import { PageHeader } from '@/components/layout/page-header';
+import { ArticleComments } from '@/features/comments/article-comments';
+import { getFriends, getSite } from '@/content';
+import type { Friend } from '@/content/types';
+import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
     title: '友情链接',
     description: '朋友们的站点。',
     path: '/friends',
-})
+});
 
 function initialOf(name: string): string {
-    return Array.from(name.trim())[0] ?? '?'
+    return Array.from(name.trim())[0] ?? '?';
 }
 
 function FriendCard({ friend }: { friend: Friend }) {
@@ -57,7 +57,7 @@ function FriendCard({ friend }: { friend: Friend }) {
                 ) : null}
             </span>
         </a>
-    )
+    );
 }
 
 const FRIEND_TEMPLATE = `{
@@ -65,7 +65,7 @@ const FRIEND_TEMPLATE = `{
   "url": "https://your-site.com",
   "avatar": "https://your-site.com/avatar.png",
   "desc": "A short description of your site."
-}`
+}`;
 
 function FriendApplication({ email }: { email?: string }) {
     return (
@@ -98,12 +98,12 @@ function FriendApplication({ email }: { email?: string }) {
                 可选，头像留空时显示首字母。
             </p>
         </section>
-    )
+    );
 }
 
 export default function FriendsPage() {
-    const friends = getFriends()
-    const site = getSite()
+    const friends = getFriends();
+    const site = getSite();
 
     return (
         <div className="container-page max-w-3xl">
@@ -139,5 +139,5 @@ export default function FriendsPage() {
             {/* One delegated listener powers the copy button of the block above. */}
             <CodeEnhancer />
         </div>
-    )
+    );
 }

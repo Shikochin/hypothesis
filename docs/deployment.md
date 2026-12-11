@@ -44,12 +44,12 @@ database name.
 
 ## 2. GitHub OAuth app (annotation sign-in)
 
-<https://github.com/settings/developers> → *New OAuth App*:
+<https://github.com/settings/developers> → _New OAuth App_:
 
-| Field | Value |
-| --- | --- |
-| Application name | Hypothesis |
-| Homepage URL | `https://shikoch.in` |
+| Field                      | Value                                         |
+| -------------------------- | --------------------------------------------- |
+| Application name           | Hypothesis                                    |
+| Homepage URL               | `https://shikoch.in`                          |
 | Authorization callback URL | `https://shikoch.in/api/auth/github/callback` |
 
 For local development create a **second** OAuth app with the callback
@@ -132,31 +132,31 @@ with bindings proxied through Wrangler.
 
 Three workflows are included:
 
-| Workflow | Trigger | Purpose |
-| --- | --- | --- |
-| `.github/workflows/ci.yml` | push to `main`, pull requests | `content:check`, `typecheck`, `test`, `build`, Worker bundle build |
-| `.github/workflows/deploy.yml` | push to `main`, manual | apply D1 migrations, then deploy |
-| `.github/workflows/preview.yml` | pull requests | upload a preview version aliased `pr-<number>` |
+| Workflow                        | Trigger                       | Purpose                                                            |
+| ------------------------------- | ----------------------------- | ------------------------------------------------------------------ |
+| `.github/workflows/ci.yml`      | push to `main`, pull requests | `content:check`, `typecheck`, `test`, `build`, Worker bundle build |
+| `.github/workflows/deploy.yml`  | push to `main`, manual        | apply D1 migrations, then deploy                                   |
+| `.github/workflows/preview.yml` | pull requests                 | upload a preview version aliased `pr-<number>`                     |
 
 Configure in the GitHub repository:
 
 **Secrets**
 
-| Secret | Value |
-| --- | --- |
-| `CLOUDFLARE_API_TOKEN` | API token with *Workers Scripts:Edit*, *D1:Edit*, *Account Settings:Read* |
-| `CLOUDFLARE_ACCOUNT_ID` | your Cloudflare account id |
-| `OAUTH_GITHUB_CLIENT_ID` / `OAUTH_GITHUB_CLIENT_SECRET` | the OAuth app from step 2 |
-| `SESSION_SECRET` | 32+ random bytes |
+| Secret                                                  | Value                                                                     |
+| ------------------------------------------------------- | ------------------------------------------------------------------------- |
+| `CLOUDFLARE_API_TOKEN`                                  | API token with _Workers Scripts:Edit_, _D1:Edit_, _Account Settings:Read_ |
+| `CLOUDFLARE_ACCOUNT_ID`                                 | your Cloudflare account id                                                |
+| `OAUTH_GITHUB_CLIENT_ID` / `OAUTH_GITHUB_CLIENT_SECRET` | the OAuth app from step 2                                                 |
+| `SESSION_SECRET`                                        | 32+ random bytes                                                          |
 
 The Worker also needs `GITHUB_TOKEN` (a PAT with `read:user`) as a **secret** for
 `/api/github/activity`; it is not used at build time.
 
 **Variables**
 
-| Variable | Value |
-| --- | --- |
-| `SITE_URL` | canonical origin |
+| Variable              | Value                         |
+| --------------------- | ----------------------------- |
+| `SITE_URL`            | canonical origin              |
 | `ADMIN_GITHUB_LOGINS` | comma separated GitHub logins |
 
 If you prefer Cloudflare's own Git integration, the build command is
@@ -190,11 +190,11 @@ are applied by `deploy.yml` before each deploy. Never edit an applied migration.
 
 ## 8. Troubleshooting
 
-| Symptom | Cause |
-| --- | --- |
-| `D1 binding 'DB' is not available` | binding missing in `wrangler.jsonc`, or migrations not applied locally |
-| OAuth redirects back with an error | callback URL mismatch between GitHub app and `SITE_URL` |
-| Comments never appear | migrations not applied: `post_comments` is missing, so the API returns 500 |
-| 500 on `/admin` | not logged in as an admin (`ADMIN_GITHUB_LOGINS`) |
-| Drafts visible in production | `INCLUDE_DRAFTS=true` leaked into the build environment; remove it |
-| Annotations render as orphaned | article body changed since the annotation was written; the text no longer matches |
+| Symptom                            | Cause                                                                             |
+| ---------------------------------- | --------------------------------------------------------------------------------- |
+| `D1 binding 'DB' is not available` | binding missing in `wrangler.jsonc`, or migrations not applied locally            |
+| OAuth redirects back with an error | callback URL mismatch between GitHub app and `SITE_URL`                           |
+| Comments never appear              | migrations not applied: `post_comments` is missing, so the API returns 500        |
+| 500 on `/admin`                    | not logged in as an admin (`ADMIN_GITHUB_LOGINS`)                                 |
+| Drafts visible in production       | `INCLUDE_DRAFTS=true` leaked into the build environment; remove it                |
+| Annotations render as orphaned     | article body changed since the annotation was written; the text no longer matches |

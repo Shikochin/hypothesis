@@ -1,16 +1,17 @@
-"use client";
+'use client';
 
-import { siteConfig } from "@/content/generated/site";
-import { useDeferredComponent } from "@/lib/use-deferred-component";
-import { useNearViewport } from "@/lib/use-near-viewport";
+import { siteConfig } from '@/content/generated/site';
+import { useDeferredComponent } from '@/lib/use-deferred-component';
+import { useNearViewport } from '@/lib/use-near-viewport';
 
-const loadActivity = () => import("./github-activity").then((module) => module.GitHubActivity);
+const loadActivity = () =>
+    import('./github-activity').then((module) => module.GitHubActivity);
 
 export function GitHubActivitySection() {
-  const { ref, near } = useNearViewport();
-  const { Component: Activity } = useDeferredComponent(loadActivity, near);
+    const { ref, near } = useNearViewport();
+    const { Component: Activity } = useDeferredComponent(loadActivity, near);
 
-  if (!siteConfig.author.socials.github) return null;
+    if (!siteConfig.author.socials.github) return null;
 
-  return <div ref={ref}>{Activity ? <Activity /> : null}</div>;
+    return <div ref={ref}>{Activity ? <Activity /> : null}</div>;
 }

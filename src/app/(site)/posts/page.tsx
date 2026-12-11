@@ -1,22 +1,22 @@
-import type { Metadata } from 'next'
-import Link from '@/components/layout/link'
+import type { Metadata } from 'next';
+import Link from '@/components/layout/link';
 
-import { PostList } from '@/components/article/post-list'
-import { PageHeader } from '@/components/layout/page-header'
-import { Badge } from '@/components/ui/badge'
-import { getPublishedPosts, getTags, site } from '@/content'
-import { termHref } from '@/content/terms'
-import { buildMetadata } from '@/lib/seo'
+import { PostList } from '@/components/article/post-list';
+import { PageHeader } from '@/components/layout/page-header';
+import { Badge } from '@/components/ui/badge';
+import { getPublishedPosts, getTags, site } from '@/content';
+import { termHref } from '@/content/terms';
+import { buildMetadata } from '@/lib/seo';
 
 export const metadata: Metadata = buildMetadata({
     title: '文章',
     description: `全部文章，按发布时间倒序。${site.description}`,
     path: '/posts',
-})
+});
 
 export default function PostsPage() {
-    const posts = getPublishedPosts()
-    const tags = getTags().slice(0, 10)
+    const posts = getPublishedPosts();
+    const tags = getTags().slice(0, 10);
 
     return (
         <div className="container-page">
@@ -49,5 +49,5 @@ export default function PostsPage() {
                 <PostList posts={posts} />
             )}
         </div>
-    )
+    );
 }

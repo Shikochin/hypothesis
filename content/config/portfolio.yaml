@@ -2,60 +2,60 @@
 # the home page drops it.
 
 hero:
-  birthday: "2008-09-14"
-  roles:
-    - "Writer"
-    - "Prompt Engineer"
-  banner: /images/banner.png
-  intro:
-    - "にしみや 缄，也可以叫 Shikochin，Nishimiya Chin。{age} 岁，居住在中国，是一个高中生。"
-    - "创造遗迹来留下一些自己的想法和生活琐碎。 2021 年开始折腾个人博客，每次都不尽如人意，虽然折腾不算在写博客的快乐之内，但依旧从中学习到了不少东西。"
+    birthday: '2008-09-14'
+    roles:
+        - 'Writer'
+        - 'Prompt Engineer'
+    banner: /images/banner.png
+    intro:
+        - 'にしみや 缄，也可以叫 Shikochin，Nishimiya Chin。{age} 岁，居住在中国，是一个高中生。'
+        - '创造遗迹来留下一些自己的想法和生活琐碎。 2021 年开始折腾个人博客，每次都不尽如人意，虽然折腾不算在写博客的快乐之内，但依旧从中学习到了不少东西。'
 
 stack:
-  - TypeScript
-  - React
-  - Vue
-  - Machine Vision
-  - Machine Learning
-  - Git
+    - TypeScript
+    - React
+    - Vue
+    - Machine Vision
+    - Machine Learning
+    - Git
 
 projects:
-  - title: "hypothesis"
-    description: "Hypothesis makes people imagine, People makes Hypothesis real."
-    tags:
-      - Next.js
-      - MDX
-      - Cloudflare
-    live: "https://shikoch.in"
-    repo: "https://github.com/Shikochin/hypothesis"
-  - title: "maimaid"
-    description: "Yet another maimai essential tools collection, building a more fluent maimai experience."
-    tags:
-      - Kotlin
-      - Swift
-      - TypeScript
-      - Python
-    repo: "https://github.com/rhythmeta/maimaid"
-  - title: "chunithmd"
-    description: "Yet another essential toolset for CHUNITHM."
-    tags:
-      - Kotlin
-      - Swift
-      - TypeScript
-      - Python
-    repo: "https://github.com/rhythmeta/chunithmd"
-  - title: "Droidspaces-LKM"
-    description: "Target-specific PID and IPC namespace kernel module for Droidspaces, with KernelSU boot loading."
-    tags:
-      - C
-      - Python
-      - Shell
-    repo: "https://github.com/Shikochin/Droidspaces-LKM"
-  - title: "losted"
-    description: "Store some of my favorite words."
-    tags:
-      - Vue
-      - TypeScript
-      - CSS
-      - HTML
-    repo: "https://github.com/Shikochin/losted"
+    - title: 'hypothesis'
+      description: 'Hypothesis makes people imagine, People makes Hypothesis real.'
+      tags:
+          - Next.js
+          - MDX
+          - Cloudflare
+      live: 'https://shikoch.in'
+      repo: 'https://github.com/Shikochin/hypothesis'
+    - title: 'maimaid'
+      description: 'Yet another maimai essential tools collection, building a more fluent maimai experience.'
+      tags:
+          - Kotlin
+          - Swift
+          - TypeScript
+          - Python
+      repo: 'https://github.com/rhythmeta/maimaid'
+    - title: 'chunithmd'
+      description: 'Yet another essential toolset for CHUNITHM.'
+      tags:
+          - Kotlin
+          - Swift
+          - TypeScript
+          - Python
+      repo: 'https://github.com/rhythmeta/chunithmd'
+    - title: 'Droidspaces-LKM'
+      description: 'Target-specific PID and IPC namespace kernel module for Droidspaces, with KernelSU boot loading.'
+      tags:
+          - C
+          - Python
+          - Shell
+      repo: 'https://github.com/Shikochin/Droidspaces-LKM'
+    - title: 'losted'
+      description: 'Store some of my favorite words.'
+      tags:
+          - Vue
+          - TypeScript
+          - CSS
+          - HTML
+      repo: 'https://github.com/Shikochin/losted'

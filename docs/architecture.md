@@ -86,14 +86,14 @@ on every request for content that changes once per deployment.
 
 Two discussion systems with different jobs:
 
-| | Comments | Annotation system |
-| --- | --- | --- |
-| Target | the whole article | a specific quoted sentence |
-| Storage | Cloudflare D1 (`post_comments`) | Cloudflare D1 (`annotations`) |
-| Identity | site session (GitHub OAuth) | site session (GitHub OAuth) |
-| Shape | nested replies, 8 levels max (the UI indents the first 4) | one thread per annotation, depth 3 |
-| Publishing | immediate (`status = active`); hide/delete is post-hoc moderation | same |
-| Moderation | author delete, admin cascade | dashboard + report queue |
+|            | Comments                                                          | Annotation system                  |
+| ---------- | ----------------------------------------------------------------- | ---------------------------------- |
+| Target     | the whole article                                                 | a specific quoted sentence         |
+| Storage    | Cloudflare D1 (`post_comments`)                                   | Cloudflare D1 (`annotations`)      |
+| Identity   | site session (GitHub OAuth)                                       | site session (GitHub OAuth)        |
+| Shape      | nested replies, 8 levels max (the UI indents the first 4)         | one thread per annotation, depth 3 |
+| Publishing | immediate (`status = active`); hide/delete is post-hoc moderation | same                               |
+| Moderation | author delete, admin cascade                                      | dashboard + report queue           |
 
 Both surfaces share one identity: signing in once is enough to comment and to
 annotate. The article section is rendered by the site (`src/features/comments`)
@@ -117,11 +117,17 @@ The hard problem: articles change, character offsets drift.
 Each annotation stores a W3C-style `TextQuoteSelector`:
 
 ```json
-{ "exact": "selected text", "prefix": "text before", "suffix": "text after", "start": 1200, "end": 1258 }
+{
+    "exact": "selected text",
+    "prefix": "text before",
+    "suffix": "text after",
+    "start": 1200,
+    "end": 1258
+}
 ```
 
 plus the article slug and the content hash at creation time. Rendering resolves
-the anchor against the *current* article text in this order:
+the anchor against the _current_ article text in this order:
 
 1. unique exact match → use it;
 2. multiple matches → score by prefix/suffix similarity, break ties with offsets;
@@ -193,10 +199,10 @@ The client never re-derives permissions: every DTO carries `isMine`, `canDelete`
 
 ## 9. Failure modes
 
-| Failure | Behaviour |
-| --- | --- |
-| Annotation API down | Article renders fully; the annotation UI shows a quiet retry affordance |
-| Comment API down | The article renders fully; the comment section shows a quiet retry affordance |
-| Anchor no longer resolvable | Annotation marked orphaned, shown in the sidebar, never drawn on the wrong text |
-| Invalid MDX or frontmatter | Build fails with the file path and field, nothing is deployed |
-| Draft accidentally committed | Excluded from the build unless `INCLUDE_DRAFTS=true` |
+| Failure                      | Behaviour                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------- |
+| Annotation API down          | Article renders fully; the annotation UI shows a quiet retry affordance         |
+| Comment API down             | The article renders fully; the comment section shows a quiet retry affordance   |
+| Anchor no longer resolvable  | Annotation marked orphaned, shown in the sidebar, never drawn on the wrong text |
+| Invalid MDX or frontmatter   | Build fails with the file path and field, nothing is deployed                   |
+| Draft accidentally committed | Excluded from the build unless `INCLUDE_DRAFTS=true`                            |

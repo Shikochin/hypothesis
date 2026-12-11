@@ -1,5 +1,6 @@
 Git and Commit Policy
 Never create a commit unless the user explicitly instructs you to commit.
+
 - Make working-tree changes freely when requested, but leave them uncommitted until the user gives a commit instruction.
 - Do not interpret finishing a task, passing checks, or preparing a change as permission to commit.
 - When the user explicitly asks for a commit, inspect the working tree and diff first. Stage only files belonging to the intended change; never blindly stage all changes when unrelated work may be present.

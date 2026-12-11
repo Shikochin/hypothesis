@@ -1,5 +1,5 @@
-import type { NextConfig } from 'next'
-import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare'
+import type { NextConfig } from 'next';
+import { initOpenNextCloudflareForDev } from '@opennextjs/cloudflare';
 
 const nextConfig: NextConfig = {
     reactStrictMode: true,
@@ -22,9 +22,9 @@ const nextConfig: NextConfig = {
     // AGENTS.md in this repository is the owner's policy file. Keep `next dev`
     // from appending its managed block to it on every start.
     agentRules: false,
-}
+};
 
 // Makes Cloudflare bindings (D1, vars, secrets) available inside `next dev`.
-initOpenNextCloudflareForDev()
+initOpenNextCloudflareForDev();
 
-export default nextConfig
+export default nextConfig;

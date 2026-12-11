@@ -6,14 +6,14 @@ Git.
 
 ## Where files go
 
-| Path | Serves | Notes |
-| --- | --- | --- |
-| `content/posts/*.mdx` | `/posts/<slug>` | Articles. Slug defaults to the file name. |
-| `content/pages/*.mdx` | `/<slug>` | Standalone pages (about, contact, …). |
-| `content/config/friends.json` | `/friends` | Friend links: name, description, url, optional avatar. |
-| `content/config/site.yaml` | — | Title, tagline, nav, author, footer, features. |
-| `public/images/` | `/images/…` | Article images, covers, avatars. |
-| `public/files/` | `/files/…` | Downloadable files, videos. |
+| Path                          | Serves          | Notes                                                  |
+| ----------------------------- | --------------- | ------------------------------------------------------ |
+| `content/posts/*.mdx`         | `/posts/<slug>` | Articles. Slug defaults to the file name.              |
+| `content/pages/*.mdx`         | `/<slug>`       | Standalone pages (about, contact, …).                  |
+| `content/config/friends.json` | `/friends`      | Friend links: name, description, url, optional avatar. |
+| `content/config/site.yaml`    | —               | Title, tagline, nav, author, footer, features.         |
+| `public/images/`              | `/images/…`     | Article images, covers, avatars.                       |
+| `public/files/`               | `/files/…`      | Downloadable files, videos.                            |
 
 Both `content/posts/` and `content/pages/` are optional: create the directory
 when you add your first file. A site with no posts still builds, and the public
@@ -42,12 +42,12 @@ the dock entry is defined in `content/config/site.yaml`.
 
 ```json
 [
-  {
-    "name": "Example",
-    "description": "A blog about building things.",
-    "url": "https://example.com",
-    "avatar": "https://example.com/avatar.png"
-  }
+    {
+        "name": "Example",
+        "description": "A blog about building things.",
+        "url": "https://example.com",
+        "avatar": "https://example.com/avatar.png"
+    }
 ]
 ```
 
@@ -66,25 +66,25 @@ comments there.
 
 ```yaml
 ---
-title: "文章标题"              # required, ≤120 chars
-description: "一句话摘要"       # required, ≤300 chars, also the meta description
-date: "2026-12-10"             # required, YYYY-MM-DD, must be a real date
-updatedAt: "2026-12-12"        # optional
-slug: "custom-slug"            # optional, defaults to the file name
-tags: [MDX, Writing]           # optional, ≤12, used for /tags routes
-cover: "/images/cover.webp"    # optional, shown on the article page and OG image
-coverAlt: "封面描述"            # optional, falls back to the title
-draft: false                   # optional, default false
-featured: true                 # optional, default false, surfaces on the home page
-author: "Someone"              # optional, defaults to site author
-toc: true                      # optional, default true, show the table of contents
-seo:                           # optional overrides
-  title: "…"
-  description: "…"
-  ogImage: "/images/og.png"
-  canonical: "https://example.com/original-post"
-  noIndex: false
-  keywords: [mdx, blog]
+title: '文章标题' # required, ≤120 chars
+description: '一句话摘要' # required, ≤300 chars, also the meta description
+date: '2026-12-10' # required, YYYY-MM-DD, must be a real date
+updatedAt: '2026-12-12' # optional
+slug: 'custom-slug' # optional, defaults to the file name
+tags: [MDX, Writing] # optional, ≤12, used for /tags routes
+cover: '/images/cover.webp' # optional, shown on the article page and OG image
+coverAlt: '封面描述' # optional, falls back to the title
+draft: false # optional, default false
+featured: true # optional, default false, surfaces on the home page
+author: 'Someone' # optional, defaults to site author
+toc: true # optional, default true, show the table of contents
+seo: # optional overrides
+    title: '…'
+    description: '…'
+    ogImage: '/images/og.png'
+    canonical: 'https://example.com/original-post'
+    noIndex: false
+    keywords: [mdx, blog]
 ---
 ```
 
@@ -98,13 +98,13 @@ ignored.
 
 ```yaml
 ---
-title: "关于"          # required
-description: "…"       # optional, derived from the body if omitted
-slug: "about"          # optional, defaults to the file name
+title: '关于' # required
+description: '…' # optional, derived from the body if omitted
+slug: 'about' # optional, defaults to the file name
 draft: false
-hidden: false          # keep the page but hide it from navigation
-order: 10              # optional ordering hint
-updatedAt: "2026-12-01"
+hidden: false # keep the page but hide it from navigation
+order: 10 # optional ordering hint
+updatedAt: '2026-12-01'
 seo: { … }
 ---
 ```
@@ -124,7 +124,7 @@ Duplicate slugs fail the build and the error names both files.
 - **Headings** get stable ids automatically; the article page builds its table of
   contents from them and links get a `#` affordance on hover.
 - **Code blocks** are highlighted at build time (Shiki, light + dark) and get a
-  language label and copy button. Use a language tag: ```` ```ts ````.
+  language label and copy button. Use a language tag: ` ```ts `.
 - **Images** — `![alt](/images/thing.webp)` renders figure + caption from the alt
   text. Prefer WebP/AVIF/SVG and always write the alt text.
 - **Links** to other posts are checked: `[x](/posts/other-slug)` fails
@@ -136,7 +136,7 @@ Globally available (no import needed):
 
 ```mdx
 <Callout type="note|tip|warning|danger" title="可选标题">
-  说明文字，可以包含 `代码` 和 [链接](/posts/your-post)。
+    说明文字，可以包含 `代码` 和 [链接](/posts/your-post)。
 </Callout>
 
 <Figure src="/images/diagram.svg" alt="架构图" caption="图注可选" />
@@ -145,19 +145,23 @@ Globally available (no import needed):
 Anything else must be imported, which keeps the dependency graph explicit:
 
 ```mdx
-import { RatingChart } from "@/components/article/rating-chart";
-import { VideoPlayer } from "@/components/article/video-player";
+import { RatingChart } from '@/components/article/rating-chart';
+import { VideoPlayer } from '@/components/article/video-player';
 
 <RatingChart
-  title="阅读完成率"
-  unit="%"
-  data={[
-    { label: "首页", value: 42 },
-    { label: "文章页", value: 86 },
-  ]}
+    title="阅读完成率"
+    unit="%"
+    data={[
+        { label: '首页', value: 42 },
+        { label: '文章页', value: 86 },
+    ]}
 />
 
-<VideoPlayer src="/files/your-video.mp4" poster="/images/your-poster.webp" caption="图注" />
+<VideoPlayer
+    src="/files/your-video.mp4"
+    poster="/images/your-poster.webp"
+    caption="图注"
+/>
 ```
 
 You can write your own component anywhere in `src/components/` and import it the

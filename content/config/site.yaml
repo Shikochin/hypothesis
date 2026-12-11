@@ -1,39 +1,39 @@
-title: "Hypothesis"
-description: "Hypothesis makes people imagine, People makes Hypothesis real."
-url: "https://shikoch.in"
-locale: "zh-CN"
-timezone: "Asia/Shanghai"
+title: 'Hypothesis'
+description: 'Hypothesis makes people imagine, People makes Hypothesis real.'
+url: 'https://shikoch.in'
+locale: 'zh-CN'
+timezone: 'Asia/Shanghai'
 
 author:
-  name: "西宮 缄"
-  avatar: "/images/avatar.png"
-  socials:
-    github: "https://github.com/Shikochin"
-    x: "https://x.com/shikoch1n"
-    email: "i@shikoch.in"
+    name: '西宮 缄'
+    avatar: '/images/avatar.png'
+    socials:
+        github: 'https://github.com/Shikochin'
+        x: 'https://x.com/shikoch1n'
+        email: 'i@shikoch.in'
 
 nav:
-  - label: "首页"
-    href: "/"
-    icon: "home"
-  - label: "文章"
-    href: "/posts"
-    icon: "posts"
-  - label: "归档"
-    href: "/archive"
-    icon: "archive"
-  - label: "标签"
-    href: "/tags"
-    icon: "tags"
-  - label: "友链"
-    href: "/friends"
-    icon: "link"
+    - label: '首页'
+      href: '/'
+      icon: 'home'
+    - label: '文章'
+      href: '/posts'
+      icon: 'posts'
+    - label: '归档'
+      href: '/archive'
+      icon: 'archive'
+    - label: '标签'
+      href: '/tags'
+      icon: 'tags'
+    - label: '友链'
+      href: '/friends'
+      icon: 'link'
 
 footer:
-  since: 2021
-  license: "CC BY-SA 4.0"
-  licenseUrl: "https://creativecommons.org/licenses/by-sa/4.0/"
+    since: 2021
+    license: 'CC BY-SA 4.0'
+    licenseUrl: 'https://creativecommons.org/licenses/by-sa/4.0/'
 
 features:
-  annotations: true
-  comments: true
+    annotations: true
+    comments: true

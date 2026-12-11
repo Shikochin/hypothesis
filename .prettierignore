@@ -1,0 +1,10 @@
+node_modules/
+.next/
+.open-next/
+.wrangler/
+.cloudflare/
+coverage/
+out/
+src/content/generated/
+next-env.d.ts
+cloudflare-env.d.ts
