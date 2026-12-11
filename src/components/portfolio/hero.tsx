@@ -1,11 +1,13 @@
 import { MailIcon } from 'lucide-react';
 import { Fragment } from 'react';
+import { preload } from 'react-dom';
 
 import { GitHubIcon, XIcon } from '@/components/icons/brand';
 import { Age } from '@/components/portfolio/age';
 import { RotatingText } from '@/components/portfolio/rotating-text';
 import { Button } from '@/components/ui/button';
 import { portfolio, site } from '@/content';
+import { BANNER_SIZES, bannerSrcSet } from '@/lib/banner-srcset';
 
 const AGE_TOKEN = '{age}';
 
@@ -22,6 +24,18 @@ export function PortfolioHero() {
     const { hero } = portfolio;
     const socials = site.author.socials;
     const handle = handleOf(socials.x);
+
+    const bannerSrcset = hero.banner ? bannerSrcSet(hero.banner) : undefined;
+    if (hero.banner) {
+        // Same candidates and sizes as the <img>, so the browser preloads the
+        // one file it will actually render instead of the full source PNG.
+        preload(hero.banner, {
+            as: 'image',
+            imageSrcSet: bannerSrcset,
+            imageSizes: BANNER_SIZES,
+            fetchPriority: 'high',
+        });
+    }
 
     return (
         <section className="pt-10 pb-10 sm:pt-12">
@@ -46,10 +60,13 @@ export function PortfolioHero() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                         src={hero.banner}
+                        srcSet={bannerSrcset}
+                        sizes={BANNER_SIZES}
                         alt=""
                         width={hero.bannerSize?.width}
                         height={hero.bannerSize?.height}
                         fetchPriority="high"
+                        decoding="async"
                         className="block h-auto w-full"
                     />
                 ) : (
@@ -63,6 +80,9 @@ export function PortfolioHero() {
                     <img
                         src={site.author.avatar ?? '/images/avatar.svg'}
                         alt={site.author.name}
+                        width={112}
+                        height={112}
+                        decoding="async"
                         className="size-full object-cover"
                     />
                 </div>
